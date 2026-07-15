@@ -48,8 +48,10 @@ function bookmarkOrShare() {
 }
 
 function getArrHighlighted() {
-    var arr = $("verses .highlighted").map((i,el)=>{return $(el).index()+1;});
-    arr = arr.toArray();
+    var arr = $("verses a.highlighted").map((i, el) => {
+        var ref = parseInt($(el).attr("data-ref"), 10);
+        return ref || ($(el).index() + 1);
+    }).get();
     return JSON.stringify(arr);
 }
 
@@ -154,10 +156,13 @@ $(function() {
                 var loop2 = setInterval(()=>{
                     if($("verses a").length>0) {
                         for(var i=0; i<arr.length; i++) {
-                            $("verses a").eq(i).addClass("highlighted");
-                            // debugger;
+                            var verseNum = parseInt(arr[i], 10);
+                            if (!verseNum) continue;
+                            $("verses a[data-ref='" + verseNum + "']").addClass("highlighted");
                         }
-                        //debugger
+                        if (typeof window.refreshHighlightNav === "function") {
+                            window.refreshHighlightNav();
+                        }
                         clearInterval(loop2);
                     }
                 }, 200); // loop until books loaded, then the app can open the view verse
@@ -186,16 +191,16 @@ function doUserInteractions(bookName, chapterIndex, verseIndex) {
     }, 400);
 }
 
-function search() {
+function search(event) {
     var results=[],
         searchTerm = $("#search").val();
 
     if(searchTerm.length===0) {
-        if(event===undefined) {
+        if(event!==undefined) {
             event.stopPropagation();
             event.preventDefault();
         }
-        return;
+        return false;
     }
 
     // Eliminate case sensitivity
@@ -274,7 +279,7 @@ function search() {
     // Scroll screen to search results
     $("html, body").animate({scrollTop:$("results").offset().top});
 
-    if(event===undefined) {
+    if(event!==undefined) {
         event.stopPropagation();
         event.preventDefault();
     }
