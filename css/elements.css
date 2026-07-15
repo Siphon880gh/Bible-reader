@@ -1,0 +1,217 @@
+/* line 1, scss/elements.scss */
+#speed-modes span.active {
+  font-weight: 900;
+}
+
+/* line 5, scss/elements.scss */
+#switch-book a:hover {
+  color: red;
+}
+
+/* line 9, scss/elements.scss */
+#search-form {
+  display: inline;
+}
+
+/* line 12, scss/elements.scss */
+td.book-name {
+  width: 100px;
+  vertical-align: top;
+}
+
+/* line 16, scss/elements.scss */
+chapters {
+  display: inline;
+  word-wrap: break-word;
+}
+
+/* line 20, scss/elements.scss */
+bibles .active {
+  font-weight: 900;
+}
+
+/* line 23, scss/elements.scss */
+a:link {
+  color: blue;
+  text-decoration: none;
+}
+
+/* line 27, scss/elements.scss */
+a:visited {
+  color: blue;
+}
+
+/* line 30, scss/elements.scss */
+chapters a:link {
+  color: blue;
+  text-decoration: none;
+}
+
+/* line 34, scss/elements.scss */
+chapters a:visited {
+  color: blue;
+  text-decoration: none;
+}
+
+/* line 38, scss/elements.scss */
+chapters a:hover {
+  color: #FF9999;
+  text-decoration: none;
+}
+
+/* line 42, scss/elements.scss */
+chapters a:active {
+  color: red;
+  text-decoration: none;
+}
+
+/* line 46, scss/elements.scss */
+chapters a:after {
+  content: " ";
+}
+
+/* line 49, scss/elements.scss */
+chapters .active {
+  font-weight: 900;
+}
+
+/* line 52, scss/elements.scss */
+summary {
+  margin-top: 10px;
+  padding: 5px;
+  padding-bottom: 0;
+  width: 80%;
+}
+/* line 60, scss/elements.scss */
+summary a:hover {
+  color: lightblue;
+}
+/* line 63, scss/elements.scss */
+summary a:active {
+  color: lightblue;
+}
+
+/* line 67, scss/elements.scss */
+verses {
+  display: block;
+  border: 1px solid gray;
+  line-height: 2.3rem;
+  position: relative;
+}
+
+/* line 73, scss/elements.scss */
+verses a:hover {
+  color: red;
+}
+
+/* line 76, scss/elements.scss */
+verses a:hover {
+  color: red;
+}
+
+/* line 79, scss/elements.scss */
+verses .highlighted {
+  background-color: lightblue;
+}
+
+/* line 82, scss/elements.scss */
+results a:hover {
+  color: red;
+}
+
+/* line 85, scss/elements.scss */
+#copyright {
+  margin-top: .5rem;
+  color: lightgray;
+  font-weight: 200;
+  text-align: center;
+}
+
+/* line 91, scss/elements.scss */
+.d-none {
+  display: none;
+}
+
+/* line 95, scss/elements.scss */
+#custom-handle {
+  width: 3em;
+  height: 1.6em;
+  top: 50%;
+  margin-top: -.8em;
+  text-align: center;
+  line-height: 1.6em;
+}
+
+/* line 104, scss/elements.scss */
+#search-toolbar.active {
+  border-radius: 5px;
+  border: 1px solid gray;
+  padding: 7.5px;
+  background-color: lightgray;
+}
+
+/* line 111, scss/elements.scss */
+#search {
+  width: 25ch;
+}
+
+/* line 115, scss/elements.scss */
+#results .verse .active {
+  background-color: yellow;
+}
+
+/* line 118, scss/elements.scss */
+#info-btns {
+  opacity: .5;
+}
+
+/* line 121, scss/elements.scss */
+img {
+  width: 100%;
+}
+
+@media (min-width: 678px) {
+  /* line 125, scss/elements.scss */
+  img {
+    width: 50%;
+  }
+}
+/* line 129, scss/elements.scss */
+.icon-play-video:before {
+  content: "\f04b\00a0";
+  font-family: "Font Awesome 5 Free";
+}
+
+/* line 133, scss/elements.scss */
+.fa-graduation-cap:after {
+  content: "\00a0";
+  color: gray;
+  font-family: "Font Awesome 5 Free";
+}
+
+/* line 138, scss/elements.scss */
+.icon-play-video {
+  color: red;
+  font-family: "Font Awesome 5 Free";
+  font-weight: 900;
+}
+
+/* line 144, scss/elements.scss */
+.icon-play-video.blue {
+  color: blue;
+  font-family: "Font Awesome 5 Free";
+  font-weight: 900;
+}
+
+/* line 150, scss/elements.scss */
+.icon-quizlet {
+  color: blue;
+  font-family: "Font Awesome 5 Free";
+  font-weight: 900;
+}
+
+/* Reuseable Classes */
+/* line 158, scss/elements.scss */
+.max-width {
+  width: 100%;
+}
