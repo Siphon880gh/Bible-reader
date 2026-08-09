@@ -360,18 +360,21 @@ bibles a.active {
 #search-toolbar {
   display: inline-flex !important;
   align-items: center;
+  justify-content: center;
   gap: 0;
   margin-left: auto;
-  padding: 0 .2rem 0 .2rem !important;
+  padding: 0 !important;
   background: var(--paper-2) !important;
   border: 1px solid var(--line-strong) !important;
   border-radius: var(--r-pill) !important;
+  width: var(--tap);
   height: var(--tap);
   box-sizing: border-box;
-  max-width: 2.55rem;
+  max-width: var(--tap);
   overflow: hidden;
   transition:
     max-width .55s cubic-bezier(.2, .9, .2, 1),
+    width .55s cubic-bezier(.2, .9, .2, 1),
     gap .55s cubic-bezier(.2, .9, .2, 1),
     padding .55s cubic-bezier(.2, .9, .2, 1),
     background .25s ease,
@@ -380,10 +383,12 @@ bibles a.active {
 #search-toolbar.is-open,
 #search-toolbar:hover,
 #search-toolbar:focus-within {
+  width: auto;
   max-width: 28rem;
   gap: .45rem;
-  padding: 0 .7rem 0 .2rem !important;
+  padding: 0 .7rem 0 .15rem !important;
   background: var(--paper-sunk) !important;
+  justify-content: flex-start;
 }
 #search-toolbar.is-open .icon-expand-panel,
 #search-toolbar:hover .icon-expand-panel,
@@ -396,8 +401,8 @@ bibles a.active {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.35rem;
-  height: calc(var(--tap) - 4px);
+  width: var(--tap);
+  height: var(--tap);
   margin: 0;
   border: none;
   border-radius: var(--r-pill);
@@ -405,6 +410,10 @@ bibles a.active {
   color: var(--navy);
   cursor: pointer;
   padding: 0;
+}
+/* fa-search weight sits low-right; nudge to optical center */
+#search-toolbar .icon-expand-glyph {
+  transform: translate(-1px, -1px);
 }
 #search-toolbar.is-open .icon-expand-btn,
 #search-toolbar:hover .icon-expand-btn,
