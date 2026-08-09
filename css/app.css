@@ -129,26 +129,27 @@ a:hover { color: var(--brass); }
   color: var(--ink-faint);
 }
 
-.topbar-start {
+.topbar-end {
   display: inline-flex;
   align-items: center;
-  gap: .65rem;
+  gap: 1rem;
   min-width: 0;
+  flex-wrap: wrap;
 }
 .tour-btn {
   display: inline-flex;
   align-items: center;
-  gap: .4rem;
+  gap: .3rem;
   margin: 0;
-  padding: .35rem .7rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-pill);
-  background: var(--paper-2);
-  color: var(--navy-soft);
+  padding: .35rem .15rem;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-faint);
   font-family: var(--ui);
   font-size: var(--fs-ui-sm);
-  font-weight: 600;
-  letter-spacing: .04em;
+  font-weight: 500;
+  letter-spacing: .03em;
   line-height: 1;
   cursor: pointer;
   touch-action: manipulation;
@@ -157,11 +158,12 @@ a:hover { color: var(--brass); }
 .tour-btn:hover,
 .tour-btn:focus-visible {
   color: var(--brass);
-  background: var(--paper-sunk);
+  background: transparent;
   outline: none;
 }
 .tour-btn .fa {
-  font-size: .85rem;
+  font-size: .72rem;
+  opacity: .9;
 }
 
 /* ---------- Version toggle (segmented) ------------------------------ */
@@ -176,6 +178,7 @@ bibles {
   font-size: 0;                        /* hide raw "|" separators */
 }
 bibles a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   padding: .45rem 1rem;
@@ -192,6 +195,48 @@ bibles a.active {
   color: #fff !important;
   font-weight: 700;
   box-shadow: var(--shadow-sm);
+}
+bibles a[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + .45rem);
+  transform: translateX(-50%) translateY(-.2rem);
+  z-index: 40;
+  padding: .4rem .65rem;
+  border-radius: var(--r-sm);
+  background: var(--navy);
+  color: #f6f1e6;
+  font-family: var(--ui);
+  font-size: var(--fs-ui-sm);
+  font-weight: 600;
+  letter-spacing: .02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease;
+}
+bibles a[data-tip]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + .2rem);
+  transform: translateX(-50%) translateY(-.2rem);
+  z-index: 40;
+  border: .35rem solid transparent;
+  border-bottom-color: var(--navy);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease;
+}
+bibles a[data-tip]:hover::after,
+bibles a[data-tip]:focus-visible::after,
+bibles a[data-tip]:hover::before,
+bibles a[data-tip]:focus-visible::before {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 /* ---------- Continue-reading banner -------------------------------- */
