@@ -1,3 +1,13 @@
+<?php
+/**
+ * Cache-bust local CSS/JS: append ?v=<filemtime> so uploads aren't served stale.
+ */
+function asset_url($path) {
+    $full = __DIR__ . '/' . ltrim($path, '/');
+    $v = is_file($full) ? filemtime($full) : time();
+    return htmlspecialchars($path, ENT_QUOTES, 'UTF-8') . '?v=' . $v;
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -17,8 +27,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 
-    <link href="css/elements.css" rel="stylesheet"/>
-    <link href="css/app.css" rel="stylesheet"/>
+    <link href="<?= asset_url('css/elements.css') ?>" rel="stylesheet"/>
+    <link href="<?= asset_url('css/app.css') ?>" rel="stylesheet"/>
 </head>
     <body id="page-top">
         <div class="container">
@@ -302,14 +312,14 @@
         <script src="https://cdn.jsdelivr.net/npm/handlebars@4.0.5/dist/handlebars.min.js"></script>
         <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
 
-        <script src="js/vendors/articulate.js/articulate.min.js"></script>
-        <script src="js/speak.js"></script>
+        <script src="<?= asset_url('js/vendors/articulate.js/articulate.min.js') ?>"></script>
+        <script src="<?= asset_url('js/speak.js') ?>"></script>
 
-        <script src="js/synopsis.js"></script>
-        <script src="js/bible.js"></script>
+        <script src="<?= asset_url('js/synopsis.js') ?>"></script>
+        <script src="<?= asset_url('js/bible.js') ?>"></script>
 
         <!-- Helper functions -->
-        <script src="js/directives.js"></script>
+        <script src="<?= asset_url('js/directives.js') ?>"></script>
 
         <script src="https://rawcdn.githack.com/websanova/js-url/13a3d2725c8a6d59f7d7287f4abb1638801a5dde/url.min.js"></script>
         <!-- https://github.com/websanova/js-url -->
@@ -318,7 +328,7 @@
         <script src="https://hammerjs.github.io/dist/hammer.min.js"></script>
 
         <!-- Low-friction enhancements: resume, real share, working speed control, play state -->
-        <script src="js/enhance.js"></script>
+        <script src="<?= asset_url('js/enhance.js') ?>"></script>
    
     </body>
 </html>
