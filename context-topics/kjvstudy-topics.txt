@@ -7,10 +7,9 @@ kennethreitz’s kjvstudy.org project (topical Bible studies for the KJV).
 Repository:
 https://github.com/kennethreitz/kjvstudy.org
 
-Please give credit to that project when reusing or redistributing this topic data.
+---
 
 OpenBible.info topic URLs (https://www.openbible.info/topics/) are used as
 deep links for further reading; they are a separate source from kjvstudy.org.
 
-Local additions under context-topics/life-topics/ are original to this Bible
-reader app and are not from kjvstudy.org.
+Local additions under context-topics/life-topics/ are AI generated.
