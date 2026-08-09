@@ -163,23 +163,32 @@ window.chapterStudyCollapsed = (function () {
 window._lastChapterStudyNum = 1;
 
 function linkIcon(matchedLink) {
+    if (matchedLink.indexOf("mTPHF1iDUwA") > -1)
+        return "<span class='icon-play-video'></span>";
     if (matchedLink.indexOf("youtube.com") > -1 && matchedLink.indexOf("cartoon") > -1)
         return "<span class='icon-play-video'></span>";
-    if (matchedLink.indexOf("youtube.com") > -1 && matchedLink.indexOf("sermon") > -1)
-        return '<span class="fa fa-volume-up icon-sermon" style="margin-right: 1ch;" title="Sermon"></span>';
+    if (matchedLink.indexOf("youtu.be") > -1 || matchedLink.indexOf("youtube.com") > -1) {
+        if (matchedLink.indexOf("sermon") > -1)
+            return '<span class="fa fa-volume-up icon-sermon" style="margin-right: 1ch;" title="Sermon"></span>';
+        return "<span class='icon-play-video'></span>";
+    }
     if (matchedLink.indexOf("quizlet.com") > -1)
         return '<span style="margin-right: 1ch;"><img src="img/quizlet.png" style="height:14px; width:14px; vertical-align:-1px;"></img></span>';
     if (matchedLink.indexOf("shmoop.com") > -1)
         return '<span class="fa fa-book" style="margin-right: 1ch;"></span>';
     if (matchedLink.indexOf("biblehub.com") > -1)
         return '<span class="fa fa-bookmark" style="margin-right: 1ch;"></span>';
+    if (matchedLink.indexOf("blueletterbible.org") > -1)
+        return '<span class="fa fa-book-open" style="margin-right: 1ch;"></span>';
     return '<span class="fa fa-graduation-cap"></span>';
 }
 
 /** Short display name for a study link. */
 function studyLinkLabel(url, fallbackLabel) {
     if (fallbackLabel) return fallbackLabel;
+    if (url.indexOf("mTPHF1iDUwA") > -1) return "Animated Story of Bible";
     if (url.indexOf("youtube.com") > -1 && url.indexOf("cartoon") > -1) return "Animated Story";
+    if (url.indexOf("blueletterbible.org") > -1) return "Blue Letter Bible";
     if (url.indexOf("shmoop.com") > -1) return "Shmoop";
     if (url.indexOf("sparknotes.com") > -1) return "SparkNotes";
     if (url.indexOf("quizlet.com") > -1) return "Quizlet";
@@ -197,6 +206,8 @@ function studyLinkLabel(url, fallbackLabel) {
 function studyLinkDescription(url, opts) {
     opts = opts || {};
     var n = parseInt(opts.chapterNum, 10) || 1;
+    if (url.indexOf("mTPHF1iDUwA") > -1) return "Animated Story of Bible (3 hours 22 mins)";
+    if (url.indexOf("blueletterbible.org") > -1) return "Summary of each book";
     if (url.indexOf("youtube.com") > -1 && url.indexOf("cartoon") > -1) return "Animated Story";
     if (url.indexOf("shmoop.com") > -1) {
         if (opts.chapterPanel) return "Shmoop — easy to read chapter summary";
@@ -226,15 +237,24 @@ function applyStudyPanelCollapse($host, collapsed) {
     $host.find(".study-panel-collapse").attr("aria-expanded", collapsed ? "false" : "true");
 }
 
-/** Header with collapse control + list/compact toggle. Returns the body container for content. */
+/** Header with collapse control + optional list/compact toggle. Returns the body container for content. */
 function beginStudyPanel($host, opts) {
     opts = opts || {};
     var kind = opts.kind === "chapter" ? "chapter" : "book";
     var title = opts.title || (kind === "chapter" ? "Chapter study" : "Study");
     var listOn = !!window.studyListView;
     var collapsed = kind === "chapter" ? !!window.chapterStudyCollapsed : !!window.bookStudyCollapsed;
+    var hideListToggle = !!opts.hideListToggle;
 
     $host.addClass("study-panel");
+    var toolsHtml = hideListToggle
+        ? ""
+        : (`<div class="study-panel-tools">` +
+        `<button type="button" class="study-view-toggle${listOn ? " is-on" : ""}" ` +
+        `aria-pressed="${listOn ? "true" : "false"}" ` +
+        `onclick="toggleStudyListView(); return false;">` +
+        `${listOn ? "Compact" : "List"}` +
+        `</button></div>`);
     $host.append(
         `<div class="study-panel-head">` +
         `<button type="button" class="study-panel-collapse" aria-expanded="${collapsed ? "false" : "true"}" ` +
@@ -242,20 +262,18 @@ function beginStudyPanel($host, opts) {
         `<span class="study-panel-chevron" aria-hidden="true"></span>` +
         `<span class="study-panel-title">${title}</span>` +
         `</button>` +
-        `<div class="study-panel-tools">` +
-        `<button type="button" class="study-view-toggle${listOn ? " is-on" : ""}" ` +
-        `aria-pressed="${listOn ? "true" : "false"}" ` +
-        `onclick="toggleStudyListView(); return false;">` +
-        `${listOn ? "Compact" : "List"}` +
-        `</button></div></div>` +
+        toolsHtml +
+        `</div>` +
         `<div class="study-panel-body"></div>`
     );
     applyStudyPanelCollapse($host, collapsed);
     return $host.children(".study-panel-body").last();
 }
 
-function beginStudyLinks($host) {
-    if (window.studyListView) {
+function beginStudyLinks($host, opts) {
+    opts = opts || {};
+    var listMode = opts.forceListView ? true : !!window.studyListView;
+    if (listMode) {
         $host.append(
             `<div class="study-links study-links--list">` +
             `<div class="study-links-head"><span>Link</span><span>What it does</span></div>` +
@@ -333,19 +351,31 @@ function showSynopsis() {
     var bookIndex = $("#books")[0].selectedIndex;
     var bookSelected = $("#books")[0][bookIndex];
     var titleMatch = $(bookSelected).text();
+    var isHomeStudy = !titleMatch || titleMatch === "Choose book" || titleMatch === "Loading Books";
 
     var entry = findSynopsisEntry(titleMatch);
     var matched = !!entry;
     var matchedSynopsis = entry ? (entry.synopsis || "") : "";
-    var matchedLinks = entry && entry.links ? bookLevelLinks(entry.links) : [];
+    var matchedLinks = entry && entry.links
+        ? (isHomeStudy ? entry.links.slice() : bookLevelLinks(entry.links))
+        : [];
 
     if (matched) {
         $("summary").css("display", "block");
         $("summary").html("");
-        var $bookBody = beginStudyPanel($("summary"), { kind: "book", title: "Study" });
+        var $bookBody = beginStudyPanel($("summary"), {
+            kind: "book",
+            title: "Study",
+            hideListToggle: isHomeStudy
+        });
         if (matchedSynopsis.length) {
-            $bookBody.append(`<p id="summary" contenteditable="true" onblur="changedSummary();">${matchedSynopsis}</p>`);
-            window.oldSynopsis = matchedSynopsis;
+            if (isHomeStudy) {
+                // Home overview image — not editable (no password prompt).
+                $bookBody.append(`<div class="home-study-visual">${matchedSynopsis}</div>`);
+            } else {
+                $bookBody.append(`<p id="summary" contenteditable="true" onblur="changedSummary();">${matchedSynopsis}</p>`);
+                window.oldSynopsis = matchedSynopsis;
+            }
         } else if (matchedLinks.length === 0) {
             // empty
         } else {
@@ -353,7 +383,7 @@ function showSynopsis() {
         }
 
         if (matchedLinks.length) {
-            var $bookLinks = beginStudyLinks($bookBody);
+            var $bookLinks = beginStudyLinks($bookBody, { forceListView: isHomeStudy });
             matchedLinks.forEach(function (matchedLink) {
                 appendStudyLink($bookLinks, matchedLink, null, { chapterPanel: false });
             });
