@@ -402,6 +402,10 @@ $(function() {
         if(bookMatched.length>0) {
             window.book = bookMatched[0];
             chaptersCounted = book.chapters.length;
+        } else {
+            window.book = {};
+            $("verses").html("");
+            $("#slider").css("display", "none");
         }
 
         // Load chapter navigation
@@ -411,7 +415,9 @@ $(function() {
         showSynopsis();
 
         // Open first chapter
-        $("#chapter-wrapper a").eq(1).click();
+        if (chaptersCounted > 0) {
+            $("#chapter-wrapper a").eq(1).click();
+        }
     });
 
     $("[data-toggle='toolbar']").tooltip();

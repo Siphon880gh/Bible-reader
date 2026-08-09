@@ -203,6 +203,12 @@ img {
   font-weight: 900;
 }
 
+.icon-sermon {
+  color: #2a5db0;
+  font-family: "Font Awesome 5 Free";
+  font-weight: 900;
+}
+
 /* line 150, scss/elements.scss */
 .icon-quizlet {
   color: blue;
