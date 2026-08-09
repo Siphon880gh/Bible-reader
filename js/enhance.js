@@ -1037,6 +1037,181 @@
     if (playing) $("#now-playing").data("idle", false);
   }
 
+  /* ---------- First-time walkthrough ------------------------------ */
+  var LS_WALKTHROUGH = "bible.walkthroughDone";
+  var walkthroughStep = 0;
+  var $walkthrough = null;
+
+  function walkthroughDone() {
+    try { return localStorage.getItem(LS_WALKTHROUGH) === "1"; } catch (e) { return true; }
+  }
+
+  function markWalkthroughDone() {
+    try { localStorage.setItem(LS_WALKTHROUGH, "1"); } catch (e) { /* ignore */ }
+  }
+
+  function shouldStartWalkthrough(hasSharedView) {
+    if (hasSharedView) return false;
+    if (walkthroughDone()) return false;
+    // Returning readers already have a saved place — skip the tour.
+    if (savedAtLoad && savedAtLoad.book) return false;
+    return true;
+  }
+
+  function ensureWalkthroughEl() {
+    if ($walkthrough && $walkthrough.length) return $walkthrough;
+    $walkthrough = $(
+      '<div id="walkthrough" class="walkthrough hidden" role="dialog" aria-live="polite" hidden>' +
+        '<div class="walkthrough-card">' +
+          '<div class="walkthrough-step" id="walkthrough-step"></div>' +
+          '<p class="walkthrough-text" id="walkthrough-text"></p>' +
+          '<div class="walkthrough-actions">' +
+            '<button type="button" class="walkthrough-skip" id="walkthrough-skip">Skip</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="walkthrough-arrow" aria-hidden="true"></div>' +
+      '</div>'
+    );
+    $("body").append($walkthrough);
+    $("#walkthrough-skip").on("click", function () {
+      finishWalkthrough();
+    });
+    $(window).on("resize scroll", function () {
+      if (walkthroughStep && $walkthrough && !$walkthrough.hasClass("hidden")) {
+        positionWalkthrough($(".walkthrough-target").first());
+      }
+    });
+    return $walkthrough;
+  }
+
+  function clearWalkthroughTarget() {
+    $(".walkthrough-target").removeClass("walkthrough-target");
+  }
+
+  function hideWalkthrough() {
+    if (!$walkthrough) return;
+    $walkthrough.addClass("hidden").attr("hidden", true);
+    clearWalkthroughTarget();
+  }
+
+  function finishWalkthrough() {
+    walkthroughStep = 0;
+    hideWalkthrough();
+    markWalkthroughDone();
+  }
+
+  function positionWalkthrough($target) {
+    if (!$walkthrough || !$target || !$target.length) return;
+    var tip = $walkthrough[0];
+    var card = $walkthrough.find(".walkthrough-card")[0];
+    var arrow = $walkthrough.find(".walkthrough-arrow")[0];
+    if (!tip || !card || !arrow) return;
+
+    // Reset so measuring is accurate
+    tip.style.left = "0px";
+    tip.style.top = "0px";
+    tip.classList.remove("walkthrough-below", "walkthrough-above");
+
+    var rect = $target[0].getBoundingClientRect();
+    var tipW = tip.offsetWidth || 280;
+    var tipH = tip.offsetHeight || 120;
+    var gap = 14;
+    var pad = 12;
+    var placeBelow = rect.bottom + gap + tipH < window.innerHeight - pad;
+    var top = placeBelow ? rect.bottom + gap : rect.top - tipH - gap;
+    var left = rect.left + rect.width / 2 - tipW / 2;
+    left = Math.max(pad, Math.min(left, window.innerWidth - tipW - pad));
+    top = Math.max(pad, Math.min(top, window.innerHeight - tipH - pad));
+
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+    tip.classList.toggle("walkthrough-below", placeBelow);
+    tip.classList.toggle("walkthrough-above", !placeBelow);
+
+    var arrowLeft = rect.left + rect.width / 2 - left;
+    arrowLeft = Math.max(18, Math.min(arrowLeft, tipW - 18));
+    arrow.style.left = arrowLeft + "px";
+  }
+
+  function showWalkthroughStep(step, $target, title, text) {
+    ensureWalkthroughEl();
+    walkthroughStep = step;
+    clearWalkthroughTarget();
+    $target.addClass("walkthrough-target");
+    $("#walkthrough-step").text(title);
+    $("#walkthrough-text").text(text);
+    $walkthrough.removeClass("hidden").removeAttr("hidden");
+    positionWalkthrough($target);
+    // Re-measure after paint (fonts / wrap)
+    requestAnimationFrame(function () {
+      positionWalkthrough($target);
+    });
+  }
+
+  function showWalkthroughStep1() {
+    var $books = $("#books");
+    if (!$books.length) return;
+    showWalkthroughStep(
+      1,
+      $books,
+      "Step 1 of 2",
+      "Select a book to begin reading."
+    );
+  }
+
+  function showWalkthroughStep2() {
+    var tries = 0;
+    var wait = setInterval(function () {
+      tries++;
+      var $first = $("verses a[data-ref='1']");
+      if (!$first.length) $first = $("verses a").first();
+      if ($first.length || tries > 40) {
+        clearInterval(wait);
+        if (!$first.length) return;
+        showWalkthroughStep(
+          2,
+          $first,
+          "Step 2 of 2",
+          "Tap a verse to open it — or tap the first verse to start here."
+        );
+        try {
+          $first[0].scrollIntoView({ behavior: "smooth", block: "center" });
+        } catch (e) {
+          scrollToElement($first);
+        }
+      }
+    }, 120);
+  }
+
+  function startWalkthrough() {
+    ensureWalkthroughEl();
+
+    // Wait until books finished loading into the select.
+    var tries = 0;
+    var waitBooks = setInterval(function () {
+      tries++;
+      var ready = $("#books option").length > 1;
+      if (ready || tries > 80) {
+        clearInterval(waitBooks);
+        if (!ready) return;
+        showWalkthroughStep1();
+      }
+    }, 100);
+
+    $("#books").on("change.walkthrough", function () {
+      if (walkthroughStep !== 1) return;
+      var val = $("#books").val();
+      if (!val || val === "blank" || val === "Choose book") return;
+      hideWalkthrough();
+      showWalkthroughStep2();
+    });
+
+    $(document).on("click.walkthrough", "verses a", function () {
+      if (walkthroughStep !== 2) return;
+      finishWalkthrough();
+    });
+  }
+
   /* ---------- Boot ---------------------------------------------- */
   $(function () {
     // Reading size
@@ -1115,6 +1290,10 @@
       $("#resume-dismiss").on("click", function () {
         $("#resume-banner").addClass("hidden");
       });
+    }
+
+    if (shouldStartWalkthrough(hasSharedView)) {
+      startWalkthrough();
     }
 
     setInterval(syncPlayState, 300);

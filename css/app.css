@@ -2057,6 +2057,97 @@ verses a.has-note::after {
   img.responsive-half { width: 50%; }
 }
 
+/* ---------- First-time walkthrough -------------------------------- */
+#walkthrough.walkthrough {
+  position: fixed;
+  z-index: 90;
+  width: min(18.5rem, calc(100vw - 1.5rem));
+  pointer-events: none;
+}
+#walkthrough.walkthrough.hidden { display: none !important; }
+.walkthrough-card {
+  pointer-events: auto;
+  background: var(--navy);
+  color: #f6f1e6;
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  padding: .95rem 1.05rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
+}
+.walkthrough-step {
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--brass-soft);
+  margin-bottom: .35rem;
+}
+.walkthrough-text {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--fs-ui-md);
+  line-height: 1.4;
+  color: #f6f1e6;
+}
+.walkthrough-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: .75rem;
+}
+.walkthrough-skip {
+  background: transparent;
+  border: none;
+  color: color-mix(in srgb, #f6f1e6 70%, transparent);
+  font-size: var(--fs-ui-sm);
+  font-weight: 600;
+  cursor: pointer;
+  padding: .35rem .45rem;
+  border-radius: var(--r-sm);
+  min-height: 2rem;
+}
+.walkthrough-skip:hover,
+.walkthrough-skip:focus {
+  color: #fff;
+  outline: none;
+  background: rgba(255, 255, 255, .08);
+}
+.walkthrough-arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--navy);
+  border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.walkthrough-below .walkthrough-arrow {
+  top: -6px;
+  border-right: none;
+  border-bottom: none;
+}
+.walkthrough-above .walkthrough-arrow {
+  bottom: -6px;
+  border-left: none;
+  border-top: none;
+}
+
+.walkthrough-target {
+  position: relative;
+  z-index: 91;
+  box-shadow: 0 0 0 3px var(--brass-soft), 0 0 0 7px rgba(169, 118, 47, .28) !important;
+  border-radius: var(--r-sm);
+  animation: walkthrough-pulse 1.6s ease-in-out infinite;
+}
+verses a.walkthrough-target {
+  border-radius: .35em;
+  background: color-mix(in srgb, var(--amber) 55%, transparent);
+}
+
+@keyframes walkthrough-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--brass-soft), 0 0 0 7px rgba(169, 118, 47, .22); }
+  50% { box-shadow: 0 0 0 3px var(--brass), 0 0 0 10px rgba(169, 118, 47, .12); }
+}
+
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
