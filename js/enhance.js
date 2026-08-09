@@ -10,6 +10,7 @@
 
   var LS_READ = "bible.lastRead";
   var LS_SIZE = "bible.verseSize";
+  var LS_LAYOUT = "bible.verseLayout";
 
   // Capture the position saved from a PREVIOUS visit before this session
   // starts overwriting it, so the "Continue reading" banner is accurate.
@@ -54,7 +55,7 @@
   };
 
   /* ---------- Multi-highlight navigator --------------------------- */
-  var PREVIEW_LEN = 42;
+  var PREVIEW_LEN = 72;
   var LS_HL_POS = "bible.highlightNavPos";
   var hlDrag = null;
 
@@ -155,6 +156,22 @@
     // Brief pulse so the target is obvious among non-consecutive marks
     $verse.addClass("hl-flash");
     setTimeout(function () { $verse.removeClass("hl-flash"); }, 900);
+  });
+
+  $(document).on("click", "#hl-nav-clear", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    $("verses a.highlighted").removeClass("highlighted");
+    if (typeof updateURI === "function" && lastChapter !== null) {
+      updateURI(lastChapter, lastVerse || 1);
+    } else {
+      refreshHighlightNav();
+    }
+  });
+
+  // Don't start a drag when pressing Clear all
+  $(document).on("mousedown touchstart", "#hl-nav-clear", function (e) {
+    e.stopPropagation();
   });
 
   // Keep nav in sync if highlights change outside updateURI (e.g. resume restore)
@@ -272,7 +289,7 @@
   /* ---------- Adjustable reading size ---------------------------- */
   var MIN = 0.95, MAX = 1.9;
   window.adjustVerseSize = function (dir) {
-    var cur = parseFloat(localStorage.getItem(LS_SIZE)) || 1.18;
+    var cur = parseFloat(localStorage.getItem(LS_SIZE)) || 1.22;
     cur = Math.min(MAX, Math.max(MIN, cur + dir * 0.09));
     applyVerseSize(cur);
     try { localStorage.setItem(LS_SIZE, String(cur)); } catch (e) {}
@@ -280,6 +297,25 @@
   function applyVerseSize(v) {
     document.documentElement.style.setProperty("--verse-size", v + "rem");
   }
+
+  /* ---------- Paragraph vs easy-read (one verse per line) -------- */
+  function isEasyRead() {
+    try { return localStorage.getItem(LS_LAYOUT) === "easy"; } catch (e) { return false; }
+  }
+  function applyVerseLayout(easy) {
+    document.body.classList.toggle("verse-easy-read", !!easy);
+    var $btn = $("#text-layout-toggle");
+    if ($btn.length) {
+      $btn.attr("aria-pressed", easy ? "true" : "false")
+          .toggleClass("is-on", !!easy)
+          .text(easy ? "Paragraph" : "Easy read");
+    }
+  }
+  window.toggleVerseLayout = function () {
+    var next = !isEasyRead();
+    try { localStorage.setItem(LS_LAYOUT, next ? "easy" : "paragraph"); } catch (e) {}
+    applyVerseLayout(next);
+  };
 
   /* ---------- Resume last position ------------------------------- */
   function bannerRefText(s) {
@@ -344,6 +380,9 @@
     // Reading size
     var savedSize = parseFloat(localStorage.getItem(LS_SIZE));
     if (savedSize) applyVerseSize(savedSize);
+
+    // Reading layout (paragraph vs easy-read lines)
+    applyVerseLayout(isEasyRead());
 
     // Make the visually-active "Normal" speed actually apply.
     $().articulate("rate", 1.0);

@@ -96,6 +96,7 @@
                     <span class="lbl">Text</span>
                     <button type="button" onclick="adjustVerseSize(-1)" aria-label="Smaller text">A&minus;</button>
                     <button type="button" onclick="adjustVerseSize(1)" aria-label="Larger text">A+</button>
+                    <button type="button" id="text-layout-toggle" class="text-layout-toggle" onclick="toggleVerseLayout()" aria-pressed="false" title="Toggle easier reading layout">Easy read</button>
                 </div>
                 <button type="button" class="tool-share" onclick="bookmarkOrShare()"><span class="fa fa-share-alt"></span> Share / Save</button>
             </div>
@@ -179,6 +180,9 @@
                 Highlights <span id="hl-nav-count"></span>
             </div>
             <div id="hl-nav-list"></div>
+            <div class="hl-nav-foot">
+                <button type="button" id="hl-nav-clear" class="hl-nav-clear" title="Clear all highlights">Clear all</button>
+            </div>
         </aside>
         
         <div id="notify-updated" style="display:none; position: fixed; right: 10px;">&nbsp;Saved&nbsp;</div>
