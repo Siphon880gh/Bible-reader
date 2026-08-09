@@ -129,6 +129,41 @@ a:hover { color: var(--brass); }
   color: var(--ink-faint);
 }
 
+.topbar-start {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+}
+.tour-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0;
+  padding: .35rem .7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--paper-2);
+  color: var(--navy-soft);
+  font-family: var(--ui);
+  font-size: var(--fs-ui-sm);
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.tour-btn:hover,
+.tour-btn:focus-visible {
+  color: var(--brass);
+  background: var(--paper-sunk);
+  outline: none;
+}
+.tour-btn .fa {
+  font-size: .85rem;
+}
+
 /* ---------- Version toggle (segmented) ------------------------------ */
 bibles {
   position: static !important;         /* was absolute top/right */
@@ -752,6 +787,84 @@ bibles a.active {
 }
 #topics-browse-view.hidden,
 #topics-browse-view[hidden] { display: none !important; }
+
+/* Return-to-topic chip (after jumping to a verse from Topics) */
+.topics-return {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px));
+  z-index: 62;
+  display: flex;
+  align-items: stretch;
+}
+.topics-return.hidden,
+.topics-return[hidden] { display: none !important; }
+.topics-return-open {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  max-width: min(14rem, calc(100vw - 3rem));
+  min-height: var(--tap);
+  margin: 0;
+  padding: .65rem 1rem .65rem .9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--navy);
+  color: #f6f1e6;
+  font-family: var(--ui);
+  font-size: var(--fs-ui-sm);
+  font-weight: 700;
+  letter-spacing: .03em;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.topics-return-open:hover,
+.topics-return-open:focus-visible {
+  background: color-mix(in srgb, var(--navy) 88%, #fff);
+  outline: none;
+}
+.topics-return-glyph {
+  flex: 0 0 auto;
+  font-size: .95rem;
+  color: var(--brass-soft);
+}
+.topics-return-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topics-return-dismiss {
+  position: absolute;
+  top: -.35rem;
+  right: -.35rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.topics-return-dismiss:hover,
+.topics-return-dismiss:focus-visible {
+  color: var(--ink);
+  background: var(--paper-sunk);
+  outline: none;
+}
 
 .ai-browse-modal {
   position: fixed;

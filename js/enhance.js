@@ -1042,6 +1042,7 @@
   var WALKTHROUGH_TOTAL = 7;
   var walkthroughStep = 0;
   var $walkthrough = null;
+  var walkthroughBooksWait = null;
 
   function walkthroughDone() {
     try { return localStorage.getItem(LS_WALKTHROUGH) === "1"; } catch (e) { return true; }
@@ -1109,16 +1110,63 @@
     markWalkthroughDone();
   }
 
+  /** Sticky reading tools + audio dock insets for tip placement / scroll. */
+  function walkthroughChromeInsets() {
+    var top = 12;
+    var $tools = $("#reading-tools");
+    if ($tools.length) {
+      var toolsH = Math.ceil($tools.outerHeight() || 0);
+      top = Math.max(top, toolsH + 10);
+      var toolsRect = $tools[0].getBoundingClientRect();
+      if (toolsRect.bottom > 0 && toolsRect.top < 120) {
+        top = Math.max(top, Math.ceil(toolsRect.bottom) + 12);
+      }
+    }
+    var bottom = 12;
+    var dock = document.getElementById("audio-dock");
+    if (dock) {
+      var dockRect = dock.getBoundingClientRect();
+      if (dockRect.top < window.innerHeight) {
+        bottom = Math.max(bottom, Math.ceil(window.innerHeight - dockRect.top) + 8);
+      } else {
+        bottom = Math.max(bottom, Math.ceil(dockRect.height || 0) + 8);
+      }
+    }
+    return { top: top, bottom: bottom };
+  }
+
   function scrollWalkthroughTarget($target) {
     if (!$target || !$target.length) return;
-    var el = $target[0];
     // Fixed chrome (audio bar) — no scroll needed
     if ($target.closest("#audio-dock, #audio-bar").length) return;
-    try {
-      el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
-    } catch (e) {
-      if (typeof scrollToElement === "function") scrollToElement($target);
+
+    var el = $target[0];
+    var insets = walkthroughChromeInsets();
+    var tipH = 140;
+    if ($walkthrough && $walkthrough.length && !$walkthrough.hasClass("hidden")) {
+      tipH = $walkthrough[0].offsetHeight || tipH;
     }
+    // Ring (~10px) + arrow overhang (~6px) + breathing room
+    var gap = 40;
+    var rect = el.getBoundingClientRect();
+    var visibleH = window.innerHeight - insets.top - insets.bottom;
+    var blockH = rect.height + gap + tipH;
+
+    // Prefer room for the tip under the target, clear of sticky tools.
+    var desiredTop;
+    if (blockH + 16 < visibleH) {
+      desiredTop = insets.top + Math.min(28, Math.max(14, (visibleH - blockH) * 0.18));
+    } else {
+      desiredTop = insets.top + Math.max(14, (visibleH - rect.height) / 2);
+    }
+
+    var absTop = window.pageYOffset + rect.top - desiredTop;
+    if (absTop < 0) absTop = 0;
+    if (Math.abs((window.pageYOffset || 0) - absTop) < 4) return;
+
+    // Cancel chapter-open scroll, then animate to the tip-safe offset.
+    try { $("html, body").stop(true); } catch (e) { /* ignore */ }
+    $("html, body").animate({ scrollTop: absTop }, 280);
   }
 
   function positionWalkthrough($target) {
@@ -1135,14 +1183,43 @@
     var rect = $target[0].getBoundingClientRect();
     var tipW = tip.offsetWidth || 280;
     var tipH = tip.offsetHeight || 120;
-    var gap = 14;
+    // Ring (~10px) + arrow overhang (~6px) + breathing room
+    var gap = 40;
     var pad = 12;
+    var insets = walkthroughChromeInsets();
     var preferAbove = $target.closest("#audio-dock, #audio-bar").length > 0;
-    var placeBelow = !preferAbove && rect.bottom + gap + tipH < window.innerHeight - pad;
+    var spaceBelow = window.innerHeight - insets.bottom - rect.bottom - gap;
+    var spaceAbove = rect.top - insets.top - gap;
+    var placeBelow;
+    if (preferAbove) {
+      placeBelow = false;
+    } else if (spaceBelow >= tipH) {
+      placeBelow = true;
+    } else if (spaceAbove >= tipH) {
+      placeBelow = false;
+    } else {
+      placeBelow = spaceBelow >= spaceAbove;
+    }
+
     var top = placeBelow ? rect.bottom + gap : rect.top - tipH - gap;
     var left = rect.left + rect.width / 2 - tipW / 2;
     left = Math.max(pad, Math.min(left, window.innerWidth - tipW - pad));
-    top = Math.max(pad, Math.min(top, window.innerHeight - tipH - pad));
+
+    var minTop = insets.top;
+    var maxTop = window.innerHeight - insets.bottom - tipH;
+    top = Math.max(minTop, Math.min(top, Math.max(minTop, maxTop)));
+
+    // If clamping pulled the tip onto the target, prefer the clearer side.
+    var overlapsTarget = !(top + tipH <= rect.top - 8 || top >= rect.bottom + 8);
+    if (overlapsTarget) {
+      if (rect.bottom + gap + tipH <= window.innerHeight - insets.bottom) {
+        top = rect.bottom + gap;
+        placeBelow = true;
+      } else if (rect.top - gap - tipH >= insets.top) {
+        top = rect.top - tipH - gap;
+        placeBelow = false;
+      }
+    }
 
     tip.style.left = left + "px";
     tip.style.top = top + "px";
@@ -1178,9 +1255,13 @@
     requestAnimationFrame(function () {
       positionWalkthrough($target);
     });
+    // Smooth scroll settles after ~300–500ms; re-measure then.
     setTimeout(function () {
       positionWalkthrough($target);
     }, 320);
+    setTimeout(function () {
+      positionWalkthrough($target);
+    }, 560);
   }
 
   function waitForSelector(findFn, done, triesMax) {
@@ -1297,25 +1378,71 @@
   function startWalkthrough() {
     ensureWalkthroughEl();
 
+    if (walkthroughBooksWait) {
+      clearInterval(walkthroughBooksWait);
+      walkthroughBooksWait = null;
+    }
+
     // Wait until books finished loading into the select.
     var tries = 0;
-    var waitBooks = setInterval(function () {
+    walkthroughBooksWait = setInterval(function () {
       tries++;
       var ready = $("#books option").length > 1;
       if (ready || tries > 80) {
-        clearInterval(waitBooks);
+        clearInterval(walkthroughBooksWait);
+        walkthroughBooksWait = null;
         if (!ready) return;
         showWalkthroughStepByNumber(1);
       }
     }, 100);
 
-    $("#books").on("change.walkthrough", function () {
+    $("#books").off("change.walkthrough").on("change.walkthrough", function () {
       if (walkthroughStep !== 1) return;
       var val = $("#books").val();
       if (!val || val === "blank" || val === "Choose book") return;
       hideWalkthrough();
       showWalkthroughStepByNumber(2);
     });
+  }
+
+  function stopWalkthroughAudio() {
+    try {
+      if ($("#play-btn").hasClass("active")) {
+        $("verses").articulate("stop");
+        $("#play-btn").removeClass("active");
+      }
+    } catch (e) { /* speech may be unavailable */ }
+  }
+
+  /** Clear book selection and reading pane so no Bible is open. */
+  function clearOpenBible() {
+    stopWalkthroughAudio();
+    var $books = $("#books");
+    if ($books.length && $books[0].options && $books[0].options.length) {
+      $books[0].selectedIndex = 0;
+      $books.trigger("change");
+    } else {
+      $("chapters").html("");
+      $("verses").html("");
+      $("#slider").css("display", "none");
+      $("#chapter-study").css("display", "none").html("");
+    }
+    document.title = "Bible";
+    try {
+      if (window.history && window.history.replaceState) {
+        var path = window.location.pathname || "./";
+        window.history.replaceState({}, "Bible", path + (window.location.hash || ""));
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  /** Restart the guided tour from Step 1 with no book open. */
+  function restartWalkthrough() {
+    walkthroughStep = 0;
+    hideWalkthrough();
+    clearOpenBible();
+    $("#resume-banner").addClass("hidden");
+    startWalkthrough();
   }
 
   /* ---------- Boot ---------------------------------------------- */
@@ -1480,6 +1607,11 @@
     if (shouldStartWalkthrough(hasSharedView)) {
       startWalkthrough();
     }
+
+    $("#tour-btn").on("click", function (e) {
+      e.preventDefault();
+      restartWalkthrough();
+    });
 
     setInterval(syncPlayState, 300);
 

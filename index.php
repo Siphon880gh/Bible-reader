@@ -35,8 +35,14 @@ function asset_url($path) {
 
             <!-- ============ Top bar ============ -->
             <header class="topbar">
-                <div class="brand" onclick="window.location.href='./'" title="Home">
-                    <h1>Bible</h1>
+                <div class="topbar-start">
+                    <div class="brand" onclick="window.location.href='./'" title="Home">
+                        <h1>Bible</h1>
+                    </div>
+                    <button type="button" id="tour-btn" class="tour-btn" title="Show tour from the beginning" aria-label="Show tour from the beginning">
+                        <span class="fa fa-map-signs" aria-hidden="true"></span>
+                        <span class="tour-btn-label">Tour</span>
+                    </button>
                 </div>
 
                 <bibles>
@@ -359,6 +365,15 @@ function asset_url($path) {
                     Google
                 </div>
             </div>
+        </div>
+
+        <!-- Return to last topic after jumping to a verse -->
+        <div id="topics-return" class="topics-return hidden" hidden>
+            <button type="button" id="topics-return-dismiss" class="topics-return-dismiss" title="Dismiss" aria-label="Dismiss topic shortcut">&times;</button>
+            <button type="button" id="topics-return-open" class="topics-return-open" title="Back to topic verses" aria-label="Back to topic verses">
+                <span class="fa fa-tags topics-return-glyph" aria-hidden="true"></span>
+                <span class="topics-return-label" id="topics-return-label">Topic</span>
+            </button>
         </div>
         
         <!-- Verse context menu (right-click / two-finger tap) -->

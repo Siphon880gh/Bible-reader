@@ -15,6 +15,8 @@
   var page = 0;
   var detailCache = {};
   var activeSuggest = -1;
+  var activeTopicId = null;
+  var returnTopicId = null;
 
   function openBibleUrl(slug) {
     return "https://www.openbible.info/topics/" + encodeURIComponent(slug || "");
@@ -32,6 +34,13 @@
       indexReady = null;
     });
     return indexReady;
+  }
+
+  function emptyListMessage() {
+    if (!allTopics.length) {
+      return "Topic data could not be loaded. Check that context-topics/topics-index.json is available.";
+    }
+    return "No topics match that search.";
   }
 
   function norm(s) {
@@ -63,7 +72,7 @@
     var $list = $("#topics-list");
     $list.empty();
     if (!filtered.length) {
-      $list.append($('<p class="topics-empty"/>').text("No topics match that search."));
+      $list.append($('<p class="topics-empty"/>').text(emptyListMessage()));
       return;
     }
     var start = page * PAGE_SIZE;
@@ -156,9 +165,33 @@
     var parsed = parseVerseRef(ref);
     if (!parsed || typeof doUserInteractions !== "function") return;
     var book = resolveBookName(parsed.book);
+    if (activeTopicId) bindTopicsReturn(activeTopicId);
     closeTopicsModal();
     // doUserInteractions expects 0-based chapter index and 1-based verse (it decrements verse)
     doUserInteractions(book, parsed.chapter - 1, parsed.verse);
+  }
+
+  function topicMetaById(id) {
+    return allTopics.filter(function (t) { return t.id === id; })[0] || null;
+  }
+
+  function setTopicsReturnVisible(on) {
+    var $el = $("#topics-return");
+    if (!$el.length) return;
+    if (on && returnTopicId) $el.removeClass("hidden").removeAttr("hidden");
+    else $el.addClass("hidden").attr("hidden", true);
+  }
+
+  function bindTopicsReturn(topicId) {
+    returnTopicId = topicId || null;
+    var meta = topicMetaById(returnTopicId);
+    $("#topics-return-label").text(meta && meta.title ? meta.title : "Topic");
+    setTopicsReturnVisible(true);
+  }
+
+  function dismissTopicsReturn() {
+    returnTopicId = null;
+    setTopicsReturnVisible(false);
   }
 
   function renderDetail(meta, payload) {
@@ -201,8 +234,9 @@
   }
 
   function openTopic(id) {
-    var meta = allTopics.filter(function (t) { return t.id === id; })[0];
+    var meta = topicMetaById(id);
     if (!meta) return;
+    activeTopicId = id;
     hideSuggest();
     showDetailShell();
     $("#topics-detail-title").text(meta.title);
@@ -228,11 +262,21 @@
     });
   }
 
-  function openTopicsModal() {
+  function openTopicsModal(opts) {
+    opts = opts || {};
     var $modal = $("#topics-modal");
     if (!$modal.length) return;
+    setTopicsReturnVisible(false);
     $modal.removeClass("hidden").removeAttr("hidden");
     $("#topics-btn").addClass("is-open").attr("aria-expanded", "true");
+
+    if (opts.topicId) {
+      loadIndex().always(function () {
+        openTopic(opts.topicId);
+      });
+      return;
+    }
+
     showBrowse();
     loadIndex().always(function () {
       applyFilter($("#topics-search").val() || "");
@@ -248,6 +292,7 @@
     $modal.addClass("hidden").attr("hidden", true);
     $("#topics-btn").removeClass("is-open").attr("aria-expanded", "false");
     hideSuggest();
+    setTopicsReturnVisible(!!returnTopicId);
   }
 
   $(function () {
@@ -255,6 +300,17 @@
       e.preventDefault();
       if ($("#topics-modal").hasClass("hidden")) openTopicsModal();
       else closeTopicsModal();
+    });
+
+    $("#topics-return-open").on("click", function (e) {
+      e.preventDefault();
+      if (!returnTopicId) return;
+      openTopicsModal({ topicId: returnTopicId });
+    });
+    $("#topics-return-dismiss").on("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dismissTopicsReturn();
     });
 
     $(document).on("click", "[data-topics-dismiss]", function (e) {
