@@ -388,6 +388,35 @@ summary p { margin: .4rem 0; }
 summary a { color: var(--navy-soft); font-family: var(--ui); font-size: .9rem; }
 summary a:hover { color: var(--brass); }
 
+/* ---------- Chapter study panel (BibleHub + Shmoop + Quizlet) ------ */
+#chapter-study.study-panel {
+  display: block;
+  width: auto !important;
+  background: var(--paper-2) !important;
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--brass) !important;
+  border-radius: var(--r-md);
+  padding: 1.25rem 1.4rem 1.25rem 1.35rem !important;
+  margin: .85rem 0 0 !important;
+  box-shadow: var(--shadow-sm);
+  color: var(--ink) !important;
+  font-family: var(--serif);
+}
+#chapter-study.study-panel::before {
+  content: "Chapter study";
+  display: block;
+  font-family: var(--ui);
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  color: var(--brass);
+  font-weight: 700;
+  margin-bottom: .45rem;
+}
+#chapter-study.study-panel p { margin: .4rem 0; }
+#chapter-study.study-panel a { color: var(--navy-soft); font-family: var(--ui); font-size: .9rem; }
+#chapter-study.study-panel a:hover { color: var(--brass); }
+
 /* ---------- Reading pane (verses) ---------------------------------- */
 verses {
   display: block;

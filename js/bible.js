@@ -98,6 +98,11 @@ function showChapter(override) {
         slider(verses.length);
 
         updateURI(chapter, 1);
+
+        // Chapter study panel: BibleHub summary for this chapter (+ Shmoop / Quizlet)
+        if (typeof showChapterStudy === "function") {
+            showChapterStudy(chapter + 1);
+        }
 }
 
 function persistTooltip() {

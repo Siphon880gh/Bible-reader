@@ -31,8 +31,8 @@
                 </div>
 
                 <bibles>
-                    <a href="#" data-src="Bible/json/en_bbe.json" data-copyright="" data-restriction="" onclick="$('summary').text('').css('display', 'none'); selectBible()" class="active">BE</a>
-                    <a href="#" data-src="Bible/json/en_kjv.json" data-copyright="" data-restriction="" onclick="$('summary').text('').css('display', 'none'); selectBible()">KJV</a>
+                    <a href="#" data-src="Bible/json/en_bbe.json" data-copyright="" data-restriction="" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible()" class="active">BE</a>
+                    <a href="#" data-src="Bible/json/en_kjv.json" data-copyright="" data-restriction="" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible()">KJV</a>
                 </bibles>
             </header>
 
@@ -87,6 +87,8 @@
 
             <!-- ============ Study / synopsis ============ -->
             <summary class="text-info small" style='display:none;'></summary>
+            <!-- ============ Chapter study (BibleHub for current chapter) ============ -->
+            <aside id="chapter-study" class="study-panel chapter-study" style="display:none;"></aside>
 
             <!-- ============ Reading tools ============ -->
             <div class="reading-tools">
