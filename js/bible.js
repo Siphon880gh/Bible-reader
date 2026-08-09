@@ -353,18 +353,20 @@ function slider(max) {
     }
 }
 
-function toggleSearchBar() {
-    var $otherChildren = $("#search-toolbar").find("#search, .fa-history, .fa-arrow-circle-right, .separator");
-    if($otherChildren.hasClass("d-none")) {
-        $otherChildren.removeClass("d-none");
-        // Animate was the only way to make input focus work. Even setTimeout hadn't worked.
-        $otherChildren.animate("show", 5, function() {
-            $("#search").focus();
-        });
-    } else {
-        $otherChildren.addClass("d-none");
+function setSearchBarOpen(open) {
+    var $bar = $("#search-toolbar");
+    if (!$bar.length) return;
+    $bar.toggleClass("is-open", !!open);
+    $("#search-toggle").attr("aria-expanded", open ? "true" : "false");
+    if (open) {
+        setTimeout(function () {
+            $("#search").trigger("focus");
+        }, 280);
     }
-    $("#search-toolbar").toggleClass("active");
+}
+
+function toggleSearchBar() {
+    setSearchBarOpen(!$("#search-toolbar").hasClass("is-open"));
 }
 
 function searchMarkResultForHistory(event) {
@@ -483,6 +485,31 @@ $(function() {
     $("[data-toggle='toolbar']").tooltip();
 
     $("#search-form").on("submit", search);
+
+    $("#search-toggle").on("click", function (e) {
+        e.preventDefault();
+        toggleSearchBar();
+    });
+    $("#search-go").on("click", function (e) {
+        e.preventDefault();
+        $("#search-form").trigger("submit");
+    });
+    $("#search-history").on("click", function (e) {
+        goToLastSearchClicked(e);
+    });
+    $(document).on("mousedown", function (e) {
+        if (!$("#search-toolbar").hasClass("is-open")) return;
+        if ($(e.target).closest("#search-toolbar").length) return;
+        if ($.trim($("#search").val() || "")) return;
+        setSearchBarOpen(false);
+    });
+    $(document).on("keydown.searchbar", function (e) {
+        if (e.key !== "Escape") return;
+        if (!$("#search-toolbar").hasClass("is-open")) return;
+        if (!$("#topics-modal").hasClass("hidden")) return;
+        if (!$("#ai-browse-modal").hasClass("hidden")) return;
+        setSearchBarOpen(false);
+    });
 
     $("#ai-browse-btn").on("click", function (e) {
         e.preventDefault();

@@ -69,18 +69,35 @@ function asset_url($path) {
                     </span>
                 </div>
 
-                <span id="search-toolbar">
-                    <span class="fa fa-search"></span>
-                    <form id="search-form"><input type="text" id="search" placeholder="Search the whole Bible" /></form>
-                    <span class="fa fa-arrow-circle-right" onclick="$(this).closest('#search-toolbar').find('#search-form').trigger('submit');" title="Search"></span>
-                    <span class="separator">|</span>
-                    <span class="fa fa-history" onclick="goToLastSearchClicked(event)" data-toggle="toolbar" title="Jump back to your last opened search result"></span>
+                <span id="search-toolbar" class="search-toolbar icon-expand">
+                    <button type="button" id="search-toggle" class="icon-expand-btn" title="Search the Bible" aria-label="Search the Bible" aria-expanded="false" aria-controls="search-panel">
+                        <span class="fa fa-search icon-expand-glyph" aria-hidden="true"></span>
+                    </button>
+                    <span id="search-panel" class="icon-expand-panel">
+                        <span class="icon-expand-panel-inner search-panel-inner">
+                            <form id="search-form"><input type="text" id="search" placeholder="Search the whole Bible" autocomplete="off" /></form>
+                            <button type="button" class="search-action fa fa-arrow-circle-right" id="search-go" title="Search" aria-label="Run search"></button>
+                            <span class="separator" aria-hidden="true">|</span>
+                            <button type="button" class="search-action fa fa-history" id="search-history" title="Jump back to your last opened search result" aria-label="Last search result"></button>
+                        </span>
+                    </span>
+                </span>
+
+                <span id="topics-toolbar" class="topics-toolbar">
+                    <button type="button" id="topics-btn" class="topics-btn icon-chip" title="Search topics" aria-label="Search topics" aria-haspopup="dialog" aria-expanded="false" aria-controls="topics-modal">
+                        <span class="fa fa-tags icon-expand-glyph" aria-hidden="true"></span>
+                        <span class="icon-expand-panel">
+                            <span class="icon-expand-panel-inner"><span class="icon-chip-label">Topics</span></span>
+                        </span>
+                    </button>
                 </span>
 
                 <span id="ai-toolbar" class="ai-toolbar">
-                    <button type="button" id="ai-browse-btn" class="ai-browse-btn" title="AI Browse" aria-label="AI Browse" aria-haspopup="dialog" aria-expanded="false" aria-controls="ai-browse-modal">
-                        <span class="fa fa-robot ai-browse-glyph" aria-hidden="true"></span>
-                        <span class="ai-browse-label">AI Browse</span>
+                    <button type="button" id="ai-browse-btn" class="ai-browse-btn icon-chip" title="AI Browse" aria-label="AI Browse" aria-haspopup="dialog" aria-expanded="false" aria-controls="ai-browse-modal">
+                        <span class="fa fa-robot icon-expand-glyph" aria-hidden="true"></span>
+                        <span class="icon-expand-panel">
+                            <span class="icon-expand-panel-inner"><span class="icon-chip-label">AI Browse</span></span>
+                        </span>
                     </button>
                 </span>
             </nav>
@@ -97,8 +114,10 @@ function asset_url($path) {
                 <chapters></chapters>
             </div>
 
-            <div id="slider" style="display:none;">
-                <div id="custom-handle" class="ui-slider-handle"></div>
+            <div id="slider-home">
+                <div id="slider" style="display:none;">
+                    <div id="custom-handle" class="ui-slider-handle"></div>
+                </div>
             </div>
 
             <!-- ============ Study / synopsis ============ -->
@@ -108,26 +127,28 @@ function asset_url($path) {
 
             <!-- ============ Reading tools ============ -->
             <div class="reading-tools" id="reading-tools">
-                <div class="text-size">
-                    <span class="lbl">Text</span>
-                    <button type="button" onclick="adjustVerseSize(-1)" aria-label="Smaller text">A&minus;</button>
-                    <button type="button" onclick="adjustVerseSize(1)" aria-label="Larger text">A+</button>
-                    <button type="button" id="text-layout-toggle" class="text-layout-toggle" onclick="toggleVerseLayout()" aria-pressed="false" title="Toggle easier reading layout">Easy read</button>
-                </div>
-                <div class="reading-actions">
-                    <div class="tool-icons" id="tool-icons">
-                        <button type="button" class="tool-icon hidden" id="tool-notes" data-tool="notes" title="Notes" aria-label="Notes" hidden>
-                            <span class="fa fa-sticky-note tool-icon-glyph" aria-hidden="true"></span>
-                            <span class="tool-icon-label">Notes</span>
-                            <span class="tool-icon-count" id="tool-notes-count" hidden></span>
-                        </button>
-                        <button type="button" class="tool-icon hidden" id="tool-highlights" data-tool="highlights" title="Highlights" aria-label="Highlights" hidden>
-                            <span class="fa fa-bookmark tool-icon-glyph" aria-hidden="true"></span>
-                            <span class="tool-icon-label">Highlights</span>
-                            <span class="tool-icon-count" id="tool-highlights-count" hidden></span>
-                        </button>
+                <div class="reading-tools-row">
+                    <div class="text-size">
+                        <span class="lbl">Text</span>
+                        <button type="button" onclick="adjustVerseSize(-1)" aria-label="Smaller text">A&minus;</button>
+                        <button type="button" onclick="adjustVerseSize(1)" aria-label="Larger text">A+</button>
+                        <button type="button" id="text-layout-toggle" class="text-layout-toggle" onclick="toggleVerseLayout()" aria-pressed="false" title="Toggle easier reading layout">Easy read</button>
                     </div>
-                    <a href="#page-top" class="tool-top" id="go-top-btn" title="Back to top">Top</a>
+                    <div class="reading-actions">
+                        <div class="tool-icons" id="tool-icons">
+                            <button type="button" class="tool-icon hidden" id="tool-notes" data-tool="notes" title="Notes" aria-label="Notes" hidden>
+                                <span class="fa fa-sticky-note tool-icon-glyph" aria-hidden="true"></span>
+                                <span class="tool-icon-label">Notes</span>
+                                <span class="tool-icon-count" id="tool-notes-count" hidden></span>
+                            </button>
+                            <button type="button" class="tool-icon hidden" id="tool-highlights" data-tool="highlights" title="Highlights" aria-label="Highlights" hidden>
+                                <span class="fa fa-bookmark tool-icon-glyph" aria-hidden="true"></span>
+                                <span class="tool-icon-label">Highlights</span>
+                                <span class="tool-icon-count" id="tool-highlights-count" hidden></span>
+                            </button>
+                        </div>
+                        <a href="#page-top" class="tool-top" id="go-top-btn" title="Back to top">Top</a>
+                    </div>
                 </div>
             </div>
 
@@ -293,6 +314,52 @@ function asset_url($path) {
                 </form>
             </div>
         </div>
+
+        <!-- Topics browse -->
+        <div id="topics-modal" class="topics-modal hidden" role="dialog" aria-modal="true" aria-labelledby="topics-heading" hidden>
+            <div class="topics-backdrop" data-topics-dismiss="1"></div>
+            <div class="topics-card">
+                <div class="topics-card-head">
+                    <div class="topics-head" id="topics-heading">Search topics</div>
+                    <button type="button" class="topics-close" data-topics-dismiss="1" aria-label="Close">&times;</button>
+                </div>
+
+                <div id="topics-browse-view">
+                    <div class="topics-search-wrap">
+                        <label class="note-field topics-search-field">
+                            <span class="note-field-lbl">Find a topic</span>
+                            <input type="search" id="topics-search" placeholder="e.g. anxiety, healing, finances…" maxlength="120" autocomplete="off" />
+                        </label>
+                        <div id="topics-suggest" class="topics-suggest hidden" role="listbox" aria-label="Topic suggestions" hidden></div>
+                    </div>
+                    <div id="topics-list" class="topics-list" aria-live="polite"></div>
+                    <div class="topics-pager">
+                        <button type="button" id="topics-prev" class="note-btn note-btn-ghost" disabled>Prev</button>
+                        <span id="topics-page-label" class="topics-page-label"></span>
+                        <button type="button" id="topics-next" class="note-btn note-btn-ghost" disabled>Next</button>
+                    </div>
+                </div>
+
+                <div id="topics-detail-view" class="topics-detail-view hidden" hidden>
+                    <button type="button" id="topics-back" class="topics-back">&larr; All topics</button>
+                    <h3 id="topics-detail-title" class="topics-detail-title"></h3>
+                    <p id="topics-detail-desc" class="topics-detail-desc"></p>
+                    <a id="topics-openbible" class="topics-openbible" href="#" target="_blank" rel="noopener noreferrer">
+                        <span class="fa fa-external-link-alt" aria-hidden="true"></span>
+                        Open on OpenBible.info
+                    </a>
+                    <div id="topics-detail-body" class="topics-detail-body"></div>
+                </div>
+
+                <div class="topics-credits">
+                    Topic sources: <a href="https://www.openbible.info/topics/" target="_blank" rel="noopener noreferrer">OpenBible.info</a>
+                    &middot;
+                    <a href="https://github.com/kennethreitz/kjvstudy.org" target="_blank" rel="noopener noreferrer">kjvstudy.org</a>
+                    &middot;
+                    Google
+                </div>
+            </div>
+        </div>
         
         <!-- Verse context menu (right-click / two-finger tap) -->
         <div id="verse-context-menu" class="verse-context-menu hidden" hidden role="menu" aria-label="Verse actions">
@@ -317,6 +384,7 @@ function asset_url($path) {
 
         <script src="<?= asset_url('js/synopsis.js') ?>"></script>
         <script src="<?= asset_url('js/bible.js') ?>"></script>
+        <script src="<?= asset_url('js/topics.js') ?>"></script>
 
         <!-- Helper functions -->
         <script src="<?= asset_url('js/directives.js') ?>"></script>

@@ -1352,8 +1352,86 @@
     refreshHighlightNav();
     refreshChapterBadges();
 
-    // Sticky reading-tools: deepen shadow once scrolled past its natural spot
+    // Desktop hover tip: "Verse N" over chapter + audio verse sliders
+    (function bindVerseHoverTips() {
+      var finePointer = window.matchMedia
+        ? window.matchMedia("(hover: hover) and (pointer: fine)")
+        : { matches: true };
+      var $tip = $("#verse-hover-tip");
+      if (!$tip.length) {
+        $tip = $('<div id="verse-hover-tip" class="verse-hover-tip" hidden aria-hidden="true"></div>');
+        $("body").append($tip);
+      }
+
+      function sliderBounds($slider) {
+        if (!$slider.hasClass("ui-slider")) return null;
+        var min = parseInt($slider.slider("option", "min"), 10);
+        var max = parseInt($slider.slider("option", "max"), 10);
+        if (!isFinite(min)) min = 1;
+        if (!isFinite(max) || max < min) return null;
+        var verseCount = $("verses a[data-ref]").length || max;
+        // Chapter slider historically uses max+1; clamp to real verse count when known.
+        if ($slider.is("#slider") && verseCount > 0) {
+          max = Math.min(max, verseCount);
+        }
+        return { min: min, max: max };
+      }
+
+      function verseAtPointer($slider, clientX) {
+        var bounds = sliderBounds($slider);
+        if (!bounds) return null;
+        var rect = $slider[0].getBoundingClientRect();
+        if (rect.width < 1) return null;
+        var pct = (clientX - rect.left) / rect.width;
+        pct = Math.max(0, Math.min(1, pct));
+        return Math.round(bounds.min + pct * (bounds.max - bounds.min));
+      }
+
+      function hideTip() {
+        $tip.removeClass("is-on").attr("hidden", true);
+      }
+
+      function showTip($slider, clientX, clientY) {
+        if (!finePointer.matches) return;
+        var verse = verseAtPointer($slider, clientX);
+        if (!verse) {
+          hideTip();
+          return;
+        }
+        $tip.text("Verse " + verse).removeAttr("hidden").addClass("is-on");
+        var tipW = $tip.outerWidth() || 72;
+        var tipH = $tip.outerHeight() || 28;
+        var left = clientX - tipW / 2;
+        var top = clientY - tipH - 14;
+        left = Math.max(8, Math.min(left, window.innerWidth - tipW - 8));
+        top = Math.max(8, top);
+        $tip.css({ left: left + "px", top: top + "px" });
+      }
+
+      $(document).on("mousemove.verseTip", "#slider, #audio-verse-slider", function (e) {
+        showTip($(this), e.clientX, e.clientY);
+      });
+      $(document).on("mouseleave.verseTip", "#slider, #audio-verse-slider", hideTip);
+      $(window).on("blur.verseTip", hideTip);
+    })();
+
+    // Sticky reading-tools: deepen shadow once scrolled past its natural spot,
+    // and park the verse slider in the sticky bar while stuck.
     var $tools = $("#reading-tools");
+    var $sliderHome = $("#slider-home");
+    function placeVerseSlider(stuck) {
+      var $slider = $("#slider");
+      if (!$slider.length || !$tools.length) return;
+      if (stuck) {
+        if (!$slider.parent().is($tools)) {
+          $tools.append($slider.addClass("in-sticky-tools"));
+        }
+      } else if ($sliderHome.length) {
+        if (!$slider.parent().is($sliderHome)) {
+          $sliderHome.append($slider.removeClass("in-sticky-tools"));
+        }
+      }
+    }
     if ($tools.length && "IntersectionObserver" in window) {
       var sentinel = document.createElement("div");
       sentinel.id = "reading-tools-sentinel";
@@ -1365,6 +1443,7 @@
         if (!entry) return;
         var stuck = !entry.isIntersecting && entry.boundingClientRect.top < 0;
         $tools.toggleClass("is-stuck", stuck);
+        placeVerseSlider(stuck);
       }, { threshold: [0, 1], rootMargin: "0px" });
       io.observe(sentinel);
     }
