@@ -57,7 +57,9 @@
   /* ---------- Multi-highlight navigator --------------------------- */
   var PREVIEW_LEN = 72;
   var LS_HL_POS = "bible.highlightNavPos";
+  var LS_HL_OPEN = "bible.highlightNavOpen";
   var hlDrag = null;
+  var hlNavExpanded = false;
 
   function truncatePreview(text) {
     var t = (text || "").replace(/\s+/g, " ").trim();
@@ -111,16 +113,36 @@
     } catch (e) { /* ignore */ }
   }
 
-  function refreshHighlightNav() {
+  function syncHighlightsToolIcon(count) {
+    var $btn = $("#tool-highlights");
+    var $count = $("#tool-highlights-count");
+    if (!$btn.length) return;
+    if (count < 1) {
+      $btn.addClass("hidden").attr("hidden", true).removeClass("is-open");
+      $count.attr("hidden", true).text("");
+      return;
+    }
+    $btn.removeClass("hidden").removeAttr("hidden");
+    if (count > 1) {
+      $count.text(String(count)).removeAttr("hidden");
+    } else {
+      $count.attr("hidden", true).text("");
+    }
+  }
+
+  function setHighlightNavExpanded(open) {
+    hlNavExpanded = !!open;
     var items = getHighlightedVerses();
     var $nav = $("#highlight-nav");
     var $list = $("#hl-nav-list");
     if (!$nav.length) return;
 
-    // Show only when there are multiple highlights (can be non-consecutive)
-    if (items.length < 2) {
+    syncHighlightsToolIcon(items.length);
+
+    if (items.length < 1) {
       $nav.addClass("hidden");
       $list.empty();
+      try { localStorage.setItem(LS_HL_OPEN, "0"); } catch (e) {}
       return;
     }
 
@@ -140,8 +162,24 @@
     }).join("");
 
     $list.html(html);
-    $nav.removeClass("hidden");
-    restoreHighlightNavPos();
+
+    if (hlNavExpanded) {
+      $nav.removeClass("hidden");
+      restoreHighlightNavPos();
+      try { localStorage.setItem(LS_HL_OPEN, "1"); } catch (e) {}
+    } else {
+      $nav.addClass("hidden");
+      try { localStorage.setItem(LS_HL_OPEN, "0"); } catch (e) {}
+    }
+  }
+
+  function refreshHighlightNav() {
+    var open = hlNavExpanded;
+    try {
+      if (localStorage.getItem(LS_HL_OPEN) === "1") open = true;
+    } catch (e) {}
+    // Keep collapsed unless user had it open; always refresh list/count
+    setHighlightNavExpanded(open);
   }
   window.refreshHighlightNav = refreshHighlightNav;
 
@@ -162,6 +200,7 @@
     e.preventDefault();
     e.stopPropagation();
     $("verses a.highlighted").removeClass("highlighted");
+    persistCurrentChapterHighlights();
     if (typeof updateURI === "function" && lastChapter !== null) {
       updateURI(lastChapter, lastVerse || 1);
     } else {
@@ -169,19 +208,29 @@
     }
   });
 
-  // Don't start a drag when pressing Clear all
-  $(document).on("mousedown touchstart", "#hl-nav-clear", function (e) {
+  // Don't start a drag when pressing Clear all / Share
+  $(document).on("mousedown touchstart", "#hl-nav-clear, #hl-nav-share", function (e) {
     e.stopPropagation();
+  });
+
+  $(document).on("click", "#hl-nav-share", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof bookmarkOrShare === "function") bookmarkOrShare();
   });
 
   // Keep nav in sync if highlights change outside updateURI (e.g. resume restore)
   $(document).on("click", "verses a[data-ref]", function () {
-    setTimeout(refreshHighlightNav, 0);
+    setTimeout(function () {
+      persistCurrentChapterHighlights();
+      refreshHighlightNav();
+    }, 0);
   });
 
   /* ---------- Draggable highlight navigator ----------------------- */
   $(document).on("mousedown touchstart", "#highlight-nav .hl-nav-head", function (e) {
     if (e.type === "mousedown" && e.which !== 1) return;
+    if ($(e.target).closest("#hl-nav-collapse").length) return;
     var $nav = $("#highlight-nav");
     var pt = e.type.indexOf("touch") === 0 ? e.originalEvent.touches[0] : e;
     var rect = $nav[0].getBoundingClientRect();
@@ -225,6 +274,619 @@
     applyHighlightNavPos({ left: rect.left, top: rect.top });
     saveHighlightNavPos($nav);
   });
+
+  /* ---------- Passage notes (localStorage) ------------------------ */
+  var LS_NOTES = "bible.passageNotes";
+  var LS_NOTES_POS = "bible.notesNavPos";
+  var LS_NOTES_OPEN = "bible.notesNavOpen";
+  var LS_HL_MARKS = "bible.passageHighlights";
+  var NOTE_TITLE_LEN = 48;
+  var notesDrag = null;
+  var noteEditTarget = null; // { book, chapter, verse }
+  var notesNavExpanded = false;
+
+  function noteKey(book, chapter, verse) {
+    return String(book) + "|" + String(chapter) + "|" + String(verse);
+  }
+
+  function hlChapterKey(book, chapter) {
+    return String(book) + "|" + String(chapter);
+  }
+
+  function loadHighlightsMap() {
+    try {
+      var raw = localStorage.getItem(LS_HL_MARKS);
+      var data = raw ? JSON.parse(raw) : {};
+      return data && typeof data === "object" ? data : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveHighlightsMap(map) {
+    try {
+      localStorage.setItem(LS_HL_MARKS, JSON.stringify(map || {}));
+    } catch (e) { /* storage may be unavailable */ }
+  }
+
+  function persistCurrentChapterHighlights() {
+    var book = $("#books").val();
+    var chapter = parseInt($("chapters .active").text(), 10) || 0;
+    if (!book || book === "blank" || book === "Choose book" || !chapter) return;
+    var refs = getHighlightedVerses().map(function (item) { return item.ref; });
+    var map = loadHighlightsMap();
+    var key = hlChapterKey(book, chapter);
+    if (refs.length) map[key] = refs;
+    else delete map[key];
+    saveHighlightsMap(map);
+    refreshChapterBadges();
+  }
+
+  function restoreChapterHighlights() {
+    var book = $("#books").val();
+    var chapter = parseInt($("chapters .active").text(), 10) || 0;
+    if (!book || !chapter) return;
+    var map = loadHighlightsMap();
+    var refs = map[hlChapterKey(book, chapter)] || [];
+    if (!refs.length) return;
+    refs.forEach(function (n) {
+      var $v = $("verses a[data-ref='" + n + "']");
+      if ($v.length) $v.addClass("highlighted");
+    });
+  }
+
+  function loadNotesMap() {
+    try {
+      var raw = localStorage.getItem(LS_NOTES);
+      var data = raw ? JSON.parse(raw) : {};
+      return data && typeof data === "object" ? data : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveNotesMap(map) {
+    try {
+      localStorage.setItem(LS_NOTES, JSON.stringify(map || {}));
+    } catch (e) { /* storage may be unavailable */ }
+  }
+
+  function noteDisplayTitle(note) {
+    var t = ((note && note.title) || "").replace(/\s+/g, " ").trim();
+    if (t) return t;
+    var details = ((note && note.details) || "").replace(/\s+/g, " ").trim();
+    if (!details) return "Untitled note";
+    if (details.length <= NOTE_TITLE_LEN) return details;
+    return details.slice(0, NOTE_TITLE_LEN).replace(/\s+\S*$/, "").replace(/[.,;:!?—–-]+$/, "") + "...";
+  }
+
+  function notesListSorted() {
+    var map = loadNotesMap();
+    return Object.keys(map).map(function (key) {
+      var n = map[key] || {};
+      return {
+        key: key,
+        book: n.book,
+        chapter: n.chapter,
+        verse: n.verse,
+        title: n.title || "",
+        details: n.details || "",
+        at: n.at || 0
+      };
+    }).filter(function (n) {
+      return n.book && n.chapter && n.verse && (n.details || n.title);
+    }).sort(function (a, b) {
+      if (a.book !== b.book) return String(a.book).localeCompare(String(b.book));
+      if (a.chapter !== b.chapter) return a.chapter - b.chapter;
+      return a.verse - b.verse;
+    });
+  }
+
+  function currentNoteContext() {
+    var book = $("#books").val();
+    if (!book || book === "blank" || book === "Choose book") return null;
+    var chapter = parseInt($("chapters .active").text(), 10) || 0;
+    if (!chapter) return null;
+
+    var $hl = $("verses a.highlighted");
+    var verse = 0;
+    if ($hl.length) {
+      verse = parseInt($hl.last().attr("data-ref"), 10) || 0;
+    }
+    if (!verse && lastVerse) verse = lastVerse;
+    if (!verse) {
+      var $first = $("verses a[data-ref]").first();
+      verse = parseInt($first.attr("data-ref"), 10) || 1;
+    }
+    return { book: book, chapter: chapter, verse: verse };
+  }
+
+  function refreshChapterBadges() {
+    var book = $("#books").val();
+    var $chapters = $("chapters a");
+    if (!$chapters.length) return;
+
+    var noteMap = loadNotesMap();
+    var notedChapters = {};
+    Object.keys(noteMap).forEach(function (key) {
+      var n = noteMap[key];
+      if (!n || n.book !== book) return;
+      notedChapters[String(n.chapter)] = true;
+    });
+
+    var hlMap = loadHighlightsMap();
+    var highlightedChapters = {};
+    Object.keys(hlMap).forEach(function (key) {
+      var parts = String(key).split("|");
+      if (parts.length < 2 || parts[0] !== book) return;
+      var refs = hlMap[key];
+      if (refs && refs.length) highlightedChapters[String(parts[1])] = true;
+    });
+
+    $chapters.each(function () {
+      var $a = $(this);
+      var chap = String(parseInt($a.text(), 10) || "");
+      var hasNote = !!notedChapters[chap];
+      var hasHl = !!highlightedChapters[chap];
+      $a.toggleClass("has-notes", hasNote);
+      $a.toggleClass("has-highlights", hasHl);
+
+      var $noteBadge = $a.find(".chapter-note-badge");
+      if (hasNote && !$noteBadge.length) {
+        $a.append('<span class="chapter-badge chapter-note-badge" aria-hidden="true"></span>');
+      } else if (!hasNote) {
+        $noteBadge.remove();
+      }
+
+      var $hlBadge = $a.find(".chapter-hl-badge");
+      if (hasHl && !$hlBadge.length) {
+        $a.append('<span class="chapter-badge chapter-hl-badge" aria-hidden="true"></span>');
+      } else if (!hasHl) {
+        $hlBadge.remove();
+      }
+    });
+  }
+  // Keep older call sites working
+  function refreshChapterNoteBadges() { refreshChapterBadges(); }
+
+  function refreshVerseNoteMarkers() {
+    var book = $("#books").val();
+    var chapter = parseInt($("chapters .active").text(), 10) || 0;
+    if (!book || !chapter) return;
+    var map = loadNotesMap();
+    $("verses a[data-ref]").each(function () {
+      var $a = $(this);
+      var verse = parseInt($a.attr("data-ref"), 10) || 0;
+      var key = noteKey(book, chapter, verse);
+      var has = !!(map[key] && (map[key].details || map[key].title));
+      $a.toggleClass("has-note", has);
+      if (has) $a.attr("title", noteDisplayTitle(map[key]));
+    });
+  }
+
+  function applyNotesNavPos(pos) {
+    var $nav = $("#notes-nav");
+    if (!$nav.length || !pos) return;
+    var w = $nav.outerWidth() || 0;
+    var h = $nav.outerHeight() || 0;
+    var left = clamp(pos.left, 8, Math.max(8, window.innerWidth - w - 8));
+    var top = clamp(pos.top, 8, Math.max(8, window.innerHeight - h - 8));
+    $nav.addClass("notes-nav-moved").css({
+      left: left + "px",
+      top: top + "px",
+      right: "auto",
+      bottom: "auto"
+    });
+  }
+
+  function saveNotesNavPos($nav) {
+    try {
+      var rect = $nav[0].getBoundingClientRect();
+      localStorage.setItem(LS_NOTES_POS, JSON.stringify({ left: rect.left, top: rect.top }));
+    } catch (e) { /* ignore */ }
+  }
+
+  function restoreNotesNavPos() {
+    try {
+      var raw = localStorage.getItem(LS_NOTES_POS);
+      if (!raw) return;
+      applyNotesNavPos(JSON.parse(raw));
+    } catch (e) { /* ignore */ }
+  }
+
+  function syncNotesToolIcon(count) {
+    var $btn = $("#tool-notes");
+    var $count = $("#tool-notes-count");
+    if (!$btn.length) return;
+    if (count < 1) {
+      $btn.addClass("hidden").attr("hidden", true).removeClass("is-open");
+      $count.attr("hidden", true).text("");
+      return;
+    }
+    $btn.removeClass("hidden").removeAttr("hidden");
+    if (count > 1) {
+      $count.text(String(count)).removeAttr("hidden");
+    } else {
+      $count.attr("hidden", true).text("");
+    }
+  }
+
+  function setNotesNavExpanded(open) {
+    notesNavExpanded = !!open;
+    var notes = notesListSorted();
+    var $nav = $("#notes-nav");
+    if (!notes.length) {
+      syncNotesToolIcon(0);
+      $nav.addClass("hidden");
+      try { localStorage.setItem(LS_NOTES_OPEN, "0"); } catch (e) {}
+      return;
+    }
+    syncNotesToolIcon(notes.length);
+    $("#notes-nav-count").text("(" + notes.length + ")");
+
+    if (notesNavExpanded) {
+      var html = notes.map(function (n) {
+        var ref = n.book + " " + n.chapter + ":" + n.verse;
+        var title = noteDisplayTitle(n);
+        var preview = truncatePreview(n.details);
+        var showPreview = (n.title || "").trim() && preview && preview !== title;
+        return (
+          '<button type="button" class="notes-nav-item" data-key="' + $("<div>").text(n.key).html() + '" title="' + $("<div>").text(ref).html() + '">' +
+            '<span class="notes-nav-ref">' + $("<div>").text(ref).html() + "</span>" +
+            '<span class="notes-nav-title">' + $("<div>").text(title).html() + "</span>" +
+            (showPreview ? '<span class="notes-nav-preview">' + $("<div>").text(preview).html() + "</span>" : "") +
+          "</button>"
+        );
+      }).join("");
+      $("#notes-nav-list").html(html);
+      $nav.removeClass("hidden");
+      restoreNotesNavPos();
+      try { localStorage.setItem(LS_NOTES_OPEN, "1"); } catch (e) {}
+    } else {
+      $nav.addClass("hidden");
+      try { localStorage.setItem(LS_NOTES_OPEN, "0"); } catch (e) {}
+    }
+  }
+
+  function refreshNotesUI() {
+    refreshChapterNoteBadges();
+    refreshVerseNoteMarkers();
+    var open = notesNavExpanded;
+    try {
+      if (localStorage.getItem(LS_NOTES_OPEN) === "1") open = true;
+    } catch (e) {}
+    // Keep collapsed unless user had it open; always refresh list/count
+    setNotesNavExpanded(open);
+  }
+  window.refreshNotesUI = refreshNotesUI;
+
+  function openNoteEditor(target) {
+    if (!target || !target.book || !target.chapter || !target.verse) return;
+    noteEditTarget = {
+      book: target.book,
+      chapter: parseInt(target.chapter, 10),
+      verse: parseInt(target.verse, 10)
+    };
+    var key = noteKey(noteEditTarget.book, noteEditTarget.chapter, noteEditTarget.verse);
+    var map = loadNotesMap();
+    var existing = map[key] || {};
+    var ref = noteEditTarget.book + " " + noteEditTarget.chapter + ":" + noteEditTarget.verse;
+    $("#note-editor-ref").text("· " + ref);
+    $("#note-title").val(existing.title || "");
+    $("#note-details").val(existing.details || "");
+    if (existing.details || existing.title) $("#note-delete").removeAttr("hidden");
+    else $("#note-delete").attr("hidden", true);
+    $("#note-editor").removeClass("hidden").removeAttr("hidden");
+    setTimeout(function () { $("#note-details").trigger("focus"); }, 30);
+  }
+
+  function closeNoteEditor() {
+    $("#note-editor").addClass("hidden").attr("hidden", true);
+    noteEditTarget = null;
+  }
+
+  function saveCurrentNote() {
+    if (!noteEditTarget) return;
+    var title = ($("#note-title").val() || "").trim();
+    var details = ($("#note-details").val() || "").trim();
+    if (!details && !title) {
+      showToast("Write a note first");
+      return;
+    }
+    // If only title, treat it as details so auto-title still works later
+    if (!details && title) {
+      details = title;
+      title = "";
+    }
+    var map = loadNotesMap();
+    var key = noteKey(noteEditTarget.book, noteEditTarget.chapter, noteEditTarget.verse);
+    map[key] = {
+      book: noteEditTarget.book,
+      chapter: noteEditTarget.chapter,
+      verse: noteEditTarget.verse,
+      title: title,
+      details: details,
+      at: Date.now()
+    };
+    saveNotesMap(map);
+    closeNoteEditor();
+    refreshNotesUI();
+    showToast("Note saved");
+  }
+
+  function deleteCurrentNote() {
+    if (!noteEditTarget) return;
+    var map = loadNotesMap();
+    var key = noteKey(noteEditTarget.book, noteEditTarget.chapter, noteEditTarget.verse);
+    delete map[key];
+    saveNotesMap(map);
+    closeNoteEditor();
+    refreshNotesUI();
+    showToast("Note deleted");
+  }
+
+  $(document).on("click", "#note-save", function () { saveCurrentNote(); });
+  $(document).on("click", "#note-delete", function () { deleteCurrentNote(); });
+  $(document).on("click", "[data-note-dismiss]", function () { closeNoteEditor(); });
+  $(document).on("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (!$("#note-editor").hasClass("hidden")) closeNoteEditor();
+      hideVerseContextMenu();
+    }
+  });
+
+  /* ---------- Verse context menu (note / highlight) --------------- */
+  var verseMenuTarget = null;
+  var verseTouchTimer = null;
+  var verseTouchMoved = false;
+
+  function hideVerseContextMenu() {
+    $("#verse-context-menu").addClass("hidden").attr("hidden", true);
+    verseMenuTarget = null;
+  }
+
+  function placeVerseContextMenu(clientX, clientY) {
+    var $menu = $("#verse-context-menu");
+    if (!$menu.length) return;
+    $menu.removeClass("hidden").removeAttr("hidden");
+    var w = $menu.outerWidth() || 180;
+    var h = $menu.outerHeight() || 90;
+    var left = Math.max(8, Math.min(clientX, window.innerWidth - w - 8));
+    var top = Math.max(8, Math.min(clientY, window.innerHeight - h - 8));
+    $menu.css({ left: left + "px", top: top + "px" });
+  }
+
+  function showVerseContextMenu(verseEl, clientX, clientY) {
+    if (!verseEl) return;
+    verseMenuTarget = verseEl;
+    var $verse = $(verseEl);
+    var $hlBtn = $('#verse-context-menu [data-verse-action="highlight"]');
+    $hlBtn.text($verse.hasClass("highlighted") ? "Remove highlight" : "Highlight");
+    placeVerseContextMenu(clientX, clientY);
+  }
+
+  function verseRefFromEl(el) {
+    var book = $("#books").val();
+    var chapter = parseInt($("chapters .active").text(), 10) || 0;
+    var verse = parseInt($(el).attr("data-ref"), 10) || 0;
+    if (!book || book === "blank" || book === "Choose book" || !chapter || !verse) return null;
+    return { book: book, chapter: chapter, verse: verse, el: el };
+  }
+
+  $(document).on("contextmenu", "verses a[data-ref]", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    showVerseContextMenu(this, e.clientX, e.clientY);
+  });
+
+  // Two-finger tap / long-press on touch: open the same menu
+  $(document).on("touchstart", "verses a[data-ref]", function (e) {
+    var touches = e.originalEvent && e.originalEvent.touches;
+    verseTouchMoved = false;
+    clearTimeout(verseTouchTimer);
+    var el = this;
+    if (touches && touches.length >= 2) {
+      e.preventDefault();
+      var t = touches[0];
+      showVerseContextMenu(el, t.clientX, t.clientY);
+      return;
+    }
+    // Long-press (~480ms) as a touch-friendly alternative
+    if (touches && touches.length === 1) {
+      var t1 = touches[0];
+      verseTouchTimer = setTimeout(function () {
+        if (verseTouchMoved) return;
+        showVerseContextMenu(el, t1.clientX, t1.clientY);
+      }, 480);
+    }
+  });
+
+  $(document).on("touchmove", "verses a[data-ref]", function () {
+    verseTouchMoved = true;
+    clearTimeout(verseTouchTimer);
+  });
+
+  $(document).on("touchend touchcancel", "verses a[data-ref]", function () {
+    clearTimeout(verseTouchTimer);
+  });
+
+  $(document).on("click", "#verse-context-menu [data-verse-action]", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var action = $(this).attr("data-verse-action");
+    var target = verseMenuTarget;
+    hideVerseContextMenu();
+    if (!target) return;
+    var ref = verseRefFromEl(target);
+    if (!ref) {
+      showToast("Choose a book and chapter first");
+      return;
+    }
+    if (action === "note") {
+      openNoteEditor({ book: ref.book, chapter: ref.chapter, verse: ref.verse });
+      return;
+    }
+    if (action === "highlight") {
+      var $v = $(target);
+      $v.toggleClass("highlighted");
+      var verseNum = ref.verse;
+      persistCurrentChapterHighlights();
+      if (typeof updateURI === "function") {
+        var chapIdx = (typeof lastChapter === "number" && lastChapter !== null)
+          ? lastChapter
+          : (ref.chapter - 1);
+        updateURI(chapIdx, verseNum);
+      } else if (typeof refreshHighlightNav === "function") {
+        refreshHighlightNav();
+      }
+    }
+  });
+
+  $(document).on("mousedown touchstart", "#verse-context-menu", function (e) {
+    e.stopPropagation();
+  });
+
+  $(document).on("click", function (e) {
+    if ($(e.target).closest("#verse-context-menu").length) return;
+    hideVerseContextMenu();
+  });
+
+  $(window).on("scroll resize", function () {
+    if (!$("#verse-context-menu").hasClass("hidden")) hideVerseContextMenu();
+  });
+
+  /* ---------- Sticky-bar tool icons (notes / highlights) ---------- */
+  function openToolIconLabel(tool) {
+    $(".tool-icon").removeClass("is-open");
+    if (!tool) return;
+    var $btn = $('.tool-icon[data-tool="' + tool + '"]');
+    if ($btn.length && !$btn.hasClass("hidden")) $btn.addClass("is-open");
+  }
+
+  function clearToolIconLabels() {
+    $(".tool-icon").removeClass("is-open");
+  }
+
+  $(document).on("mouseenter", ".tool-icon", function () {
+    openToolIconLabel($(this).attr("data-tool"));
+  });
+
+  $(document).on("mouseleave", "#tool-icons", function () {
+    clearToolIconLabels();
+  });
+
+  $(document).on("click", "#tool-notes", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    openToolIconLabel("notes");
+    setNotesNavExpanded(true);
+  });
+
+  $(document).on("click", "#tool-highlights", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    openToolIconLabel("highlights");
+    setHighlightNavExpanded(true);
+  });
+
+  $(document).on("click", "#notes-nav-collapse", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    setNotesNavExpanded(false);
+  });
+
+  $(document).on("mousedown touchstart", "#notes-nav-collapse, #hl-nav-collapse", function (e) {
+    e.stopPropagation();
+  });
+
+  $(document).on("click", "#hl-nav-collapse", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    setHighlightNavExpanded(false);
+  });
+
+  $(document).on("click", "#notes-nav-list .notes-nav-item", function () {
+    var key = $(this).attr("data-key");
+    var map = loadNotesMap();
+    var n = map[key];
+    if (!n) return;
+    if (typeof doUserInteractions === "function") {
+      doUserInteractions(n.book, n.chapter - 1, n.verse);
+    }
+    setTimeout(function () {
+      openNoteEditor({ book: n.book, chapter: n.chapter, verse: n.verse });
+    }, 450);
+  });
+
+  /* ---------- Draggable notes navigator --------------------------- */
+  $(document).on("mousedown touchstart", "#notes-nav .notes-nav-head", function (e) {
+    if (e.type === "mousedown" && e.which !== 1) return;
+    if ($(e.target).closest("#notes-nav-collapse").length) return;
+    var $nav = $("#notes-nav");
+    var pt = e.type.indexOf("touch") === 0 ? e.originalEvent.touches[0] : e;
+    var rect = $nav[0].getBoundingClientRect();
+    notesDrag = {
+      startX: pt.clientX,
+      startY: pt.clientY,
+      origLeft: rect.left,
+      origTop: rect.top,
+      moved: false
+    };
+    $nav.addClass("notes-nav-dragging");
+    e.preventDefault();
+  });
+
+  $(document).on("mousemove touchmove", function (e) {
+    if (!notesDrag) return;
+    var pt = e.type.indexOf("touch") === 0 ? e.originalEvent.touches[0] : e;
+    if (!pt) return;
+    var dx = pt.clientX - notesDrag.startX;
+    var dy = pt.clientY - notesDrag.startY;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) notesDrag.moved = true;
+    applyNotesNavPos({
+      left: notesDrag.origLeft + dx,
+      top: notesDrag.origTop + dy
+    });
+    e.preventDefault();
+  });
+
+  $(document).on("mouseup touchend touchcancel", function () {
+    if (!notesDrag) return;
+    var $nav = $("#notes-nav");
+    $nav.removeClass("notes-nav-dragging");
+    if (notesDrag.moved) saveNotesNavPos($nav);
+    notesDrag = null;
+  });
+
+  $(window).on("resize", function () {
+    var $nav = $("#notes-nav");
+    if (!$nav.length || $nav.hasClass("hidden") || !$nav.hasClass("notes-nav-moved")) return;
+    var rect = $nav[0].getBoundingClientRect();
+    applyNotesNavPos({ left: rect.left, top: rect.top });
+    saveNotesNavPos($nav);
+  });
+
+  // Keep chapter badges / verse markers in sync with navigation
+  var _listChapters = window.listChapters;
+  window.listChapters = function (chaptersCounted) {
+    if (typeof _listChapters === "function") _listChapters(chaptersCounted);
+    setTimeout(refreshChapterNoteBadges, 0);
+  };
+
+  var _showChapter = window.showChapter;
+  window.showChapter = function (override) {
+    if (typeof _showChapter === "function") _showChapter(override);
+    setTimeout(function () {
+      restoreChapterHighlights();
+      refreshVerseNoteMarkers();
+      refreshChapterBadges();
+      refreshHighlightNav();
+    }, 0);
+  };
+
+  var _doUserInteractions = window.doUserInteractions;
+  window.doUserInteractions = function (bookName, chapterIndex, verseIndex) {
+    if (typeof _doUserInteractions === "function") {
+      _doUserInteractions(bookName, chapterIndex, verseIndex);
+    }
+    setTimeout(refreshNotesUI, 500);
+  };
 
   /* ---------- Real share / save ---------------------------------- */
   window.bookmarkOrShare = function () {
@@ -383,6 +1045,59 @@
 
     // Reading layout (paragraph vs easy-read lines)
     applyVerseLayout(isEasyRead());
+
+    // Passage notes / highlights icons + panels
+    try {
+      notesNavExpanded = localStorage.getItem(LS_NOTES_OPEN) === "1";
+    } catch (e) { notesNavExpanded = false; }
+    try {
+      hlNavExpanded = localStorage.getItem(LS_HL_OPEN) === "1";
+    } catch (e) { hlNavExpanded = false; }
+
+    // Seed highlight map from last-read snapshot if that chapter isn't stored yet
+    if (savedAtLoad && savedAtLoad.book && savedAtLoad.highlighted && savedAtLoad.highlighted.length) {
+      var seedChap = (typeof savedAtLoad.chapter === "number"
+        ? savedAtLoad.chapter
+        : parseInt(savedAtLoad.chapter, 10) || 0) + 1;
+      var seedKey = hlChapterKey(savedAtLoad.book, seedChap);
+      var hlMap = loadHighlightsMap();
+      if (!hlMap[seedKey]) {
+        hlMap[seedKey] = savedAtLoad.highlighted.slice();
+        saveHighlightsMap(hlMap);
+      }
+    }
+
+    refreshNotesUI();
+    refreshHighlightNav();
+    refreshChapterBadges();
+
+    // Sticky reading-tools: deepen shadow once scrolled past its natural spot
+    var $tools = $("#reading-tools");
+    if ($tools.length && "IntersectionObserver" in window) {
+      var sentinel = document.createElement("div");
+      sentinel.id = "reading-tools-sentinel";
+      sentinel.setAttribute("aria-hidden", "true");
+      sentinel.style.cssText = "height:1px;width:100%;pointer-events:none;margin:0;padding:0;";
+      $tools.before(sentinel);
+      var io = new IntersectionObserver(function (entries) {
+        var entry = entries[0];
+        if (!entry) return;
+        var stuck = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        $tools.toggleClass("is-stuck", stuck);
+      }, { threshold: [0, 1], rootMargin: "0px" });
+      io.observe(sentinel);
+    }
+
+    // Smooth scroll for Top link
+    $(document).on("click", "#go-top-btn", function (e) {
+      e.preventDefault();
+      var topEl = document.getElementById("page-top");
+      if (topEl && typeof topEl.scrollIntoView === "function") {
+        topEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        $("html,body").animate({ scrollTop: 0 }, 280);
+      }
+    });
 
     // Make the visually-active "Normal" speed actually apply.
     $().articulate("rate", 1.0);

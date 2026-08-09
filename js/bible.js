@@ -80,7 +80,7 @@ function showChapter(override) {
         html+=`<a href="javascript:void(0)" data-ref="${i+1}" onclick="$(this).toggleClass('highlighted'); /* persistTooltip(event);*/ updateURI(${chapter}, ${i+1}); setTimeout(function() { removeTooltip(${i+1}); }, 500);" data-toggle="tooltip" title="${book.name} ${chapter}:${i+1}">${verse} </a>`; 
     } 
 
-    html=html+`<br><div id="info-btns" style="position:absolute; bottom:2.5px; right: 2.5px;"><span class='fa fa-bookmark' onclick='bookmarkOrShare();' style='cursor:pointer;'></span>&nbsp;&nbsp;&nbsp;&nbsp;<span class='fa fa-share' onclick='bookmarkOrShare();' style='cursor:pointer;'></span></div>`;
+    html=html+`<br><div id="info-btns" style="position:absolute; bottom:2.5px; right: 10.5px;"><span class='fa fa-bookmark' onclick='bookmarkOrShare();' style='cursor:pointer;'></span>&nbsp;&nbsp;&nbsp;&nbsp;<span class='fa fa-share' onclick='bookmarkOrShare();' style='cursor:pointer;'></span></div>`;
 
     $("verses").html(html);
 
@@ -347,6 +347,10 @@ function slider(max) {
         min: 1,
         max: max+1
     });
+
+    if (typeof syncAudioVerseSlider === "function") {
+        syncAudioVerseSlider(max, 1);
+    }
 }
 
 function toggleSearchBar() {
@@ -406,6 +410,8 @@ $(function() {
             window.book = {};
             $("verses").html("");
             $("#slider").css("display", "none");
+            if (typeof syncAudioVerseSlider === "function") syncAudioVerseSlider(0);
+            if (typeof setAudioVersePanelOpen === "function") setAudioVersePanelOpen(false);
         }
 
         // Load chapter navigation

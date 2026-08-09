@@ -20,14 +20,13 @@
     <link href="css/elements.css" rel="stylesheet"/>
     <link href="css/app.css" rel="stylesheet"/>
 </head>
-    <body>
+    <body id="page-top">
         <div class="container">
 
             <!-- ============ Top bar ============ -->
             <header class="topbar">
                 <div class="brand" onclick="window.location.href='./'" title="Home">
                     <h1>Bible</h1>
-                    <span class="byline">by Weng Fei Fung</span>
                 </div>
 
                 <bibles>
@@ -91,14 +90,28 @@
             <aside id="chapter-study" class="study-panel chapter-study" style="display:none;"></aside>
 
             <!-- ============ Reading tools ============ -->
-            <div class="reading-tools">
+            <div class="reading-tools" id="reading-tools">
                 <div class="text-size">
                     <span class="lbl">Text</span>
                     <button type="button" onclick="adjustVerseSize(-1)" aria-label="Smaller text">A&minus;</button>
                     <button type="button" onclick="adjustVerseSize(1)" aria-label="Larger text">A+</button>
                     <button type="button" id="text-layout-toggle" class="text-layout-toggle" onclick="toggleVerseLayout()" aria-pressed="false" title="Toggle easier reading layout">Easy read</button>
                 </div>
-                <button type="button" class="tool-share" onclick="bookmarkOrShare()"><span class="fa fa-share-alt"></span> Share / Save</button>
+                <div class="reading-actions">
+                    <div class="tool-icons" id="tool-icons">
+                        <button type="button" class="tool-icon hidden" id="tool-notes" data-tool="notes" title="Notes" aria-label="Notes" hidden>
+                            <span class="fa fa-sticky-note tool-icon-glyph" aria-hidden="true"></span>
+                            <span class="tool-icon-label">Notes</span>
+                            <span class="tool-icon-count" id="tool-notes-count" hidden></span>
+                        </button>
+                        <button type="button" class="tool-icon hidden" id="tool-highlights" data-tool="highlights" title="Highlights" aria-label="Highlights" hidden>
+                            <span class="fa fa-bookmark tool-icon-glyph" aria-hidden="true"></span>
+                            <span class="tool-icon-label">Highlights</span>
+                            <span class="tool-icon-count" id="tool-highlights-count" hidden></span>
+                        </button>
+                    </div>
+                    <a href="#page-top" class="tool-top" id="go-top-btn" title="Back to top">Top</a>
+                </div>
             </div>
 
             <!-- ============ Scripture ============ -->
@@ -131,36 +144,55 @@
         </div><!-- container -->
 
         <!-- ============ Sticky audio player ============ -->
-        <div id="audio-bar">
-            <span id="play-btn" class="ab-play fa fa-play" onclick="toggleSpeak();" data-toggle="toolbar"
-                  title="<b>Read the chapter aloud</b><br>Not playing? Tap <span class='fa fa-question'></span>" data-html="true"></span>
+        <div id="audio-dock">
+            <div id="audio-verse-panel" class="audio-verse-panel" hidden>
+                <div class="audio-verse-head">
+                    <span class="audio-verse-label">Verse</span>
+                    <span id="audio-verse-ref" class="audio-verse-ref"></span>
+                    <button type="button" id="audio-verse-collapse" class="audio-verse-collapse" title="Collapse verse bar" aria-label="Collapse verse bar">
+                        <span class="fa fa-chevron-down" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <div id="audio-verse-slider">
+                    <div id="audio-verse-handle" class="ui-slider-handle"></div>
+                </div>
+            </div>
 
-            <span class="ab-label" id="now-playing">Listen to this chapter</span>
+            <div id="audio-bar">
+                <span id="play-btn" class="ab-play fa fa-play" onclick="toggleSpeak();" data-toggle="toolbar"
+                      title="<b>Read the chapter aloud</b><br>Not playing? Tap <span class='fa fa-question'></span>" data-html="true"></span>
 
-            <span class="ab-spacer"></span>
+                <span class="ab-label" id="now-playing">Listen to this chapter</span>
 
-            <span id="speed-modes-wrapper">
-                <span class="fa fa-tachometer-alt btnx" onclick="toggleSpeedModes()" title="Reading speed"></span>
-                <span id="speed-modes">
-                    <span data-rate="1.5" onclick="setSpeed(this)">Fast</span>
-                    <span class="sep">|</span>
-                    <span data-rate="1.0" class="active" onclick="setSpeed(this)">Normal</span>
-                    <span class="sep">|</span>
-                    <span data-rate="0.85" onclick="setSpeed(this)">Medium</span>
-                    <span class="sep">|</span>
-                    <span data-rate="0.6" onclick="setSpeed(this)">Slow</span>
+                <span class="ab-spacer"></span>
+
+                <button type="button" id="audio-verse-toggle" class="ab-btn" title="Seek to a verse" aria-label="Seek to a verse" aria-expanded="false" aria-controls="audio-verse-panel">
+                    <span class="fa fa-sliders-h" aria-hidden="true"></span>
+                </button>
+
+                <span id="speed-modes-wrapper">
+                    <span class="fa fa-tachometer-alt btnx" onclick="toggleSpeedModes()" title="Reading speed"></span>
+                    <span id="speed-modes">
+                        <span data-rate="1.5" onclick="setSpeed(this)">Fast</span>
+                        <span class="sep">|</span>
+                        <span data-rate="1.0" class="active" onclick="setSpeed(this)">Normal</span>
+                        <span class="sep">|</span>
+                        <span data-rate="0.85" onclick="setSpeed(this)">Medium</span>
+                        <span class="sep">|</span>
+                        <span data-rate="0.6" onclick="setSpeed(this)">Slow</span>
+                    </span>
                 </span>
-            </span>
 
-            <span id="volume-wrap">
-                <span class="fa fa-volume-up"></span>
-                <input id="volume" type="number" value="1" min="0" max="1" step="0.1" title="Volume (0 to 1)"
-                    onchange="if(parseInt($(this).val())<0 || parseInt($(this).val())>1) $(this).val(1); $().articulate('volume', $(this).val());" />
-            </span>
+                <span id="volume-wrap">
+                    <span class="fa fa-volume-up"></span>
+                    <input id="volume" type="number" value="1" min="0" max="1" step="0.1" title="Volume (0 to 1)"
+                        onchange="if(parseInt($(this).val())<0 || parseInt($(this).val())>1) $(this).val(1); $().articulate('volume', $(this).val());" />
+                </span>
 
-            <span class="fa fa-random ab-btn" onclick="getRandomVerse();" data-toggle="toolbar" title="Random verse"></span>
+                <span class="fa fa-random ab-btn" onclick="getRandomVerse();" data-toggle="toolbar" title="Random verse"></span>
 
-            <span id="help-read-text-btn" class="fa fa-question ab-btn" onclick="$('#help-read-text').toggle('show')" data-toggle="toolbar" title="Not playing?"></span>
+                <span id="help-read-text-btn" class="fa fa-question ab-btn" onclick="$('#help-read-text').toggle('show')" data-toggle="toolbar" title="Not playing?"></span>
+            </div>
         </div>
 
         <div id="help-read-text" style="display: none;">
@@ -178,13 +210,59 @@
             <div class="hl-nav-head" title="Drag to move">
                 <span class="hl-nav-grip" aria-hidden="true"></span>
                 Highlights <span id="hl-nav-count"></span>
+                <button type="button" id="hl-nav-collapse" class="notes-nav-collapse" title="Collapse" aria-label="Collapse highlights">
+                    <span class="fa fa-minus" aria-hidden="true"></span>
+                </button>
             </div>
             <div id="hl-nav-list"></div>
             <div class="hl-nav-foot">
+                <button type="button" id="hl-nav-share" class="hl-nav-share" title="Share or save this place"><span class="fa fa-share-alt" aria-hidden="true"></span> Share / Save</button>
                 <button type="button" id="hl-nav-clear" class="hl-nav-clear" title="Clear all highlights">Clear all</button>
             </div>
         </aside>
+
+        <!-- Passage notes navigator -->
+        <aside id="notes-nav" class="hidden" aria-label="Passage notes">
+            <div class="notes-nav-head" title="Drag to move">
+                <span class="hl-nav-grip" aria-hidden="true"></span>
+                Notes <span id="notes-nav-count"></span>
+                <button type="button" id="notes-nav-collapse" class="notes-nav-collapse" title="Collapse" aria-label="Collapse notes">
+                    <span class="fa fa-minus" aria-hidden="true"></span>
+                </button>
+            </div>
+            <div id="notes-nav-list"></div>
+        </aside>
+
+        <!-- Note editor -->
+        <div id="note-editor" class="note-editor hidden" role="dialog" aria-modal="true" aria-labelledby="note-editor-heading" hidden>
+            <div class="note-editor-backdrop" data-note-dismiss="1"></div>
+            <div class="note-editor-card">
+                <div class="note-editor-head" id="note-editor-heading">
+                    Note <span id="note-editor-ref"></span>
+                </div>
+                <label class="note-field">
+                    <span class="note-field-lbl">Title</span>
+                    <input type="text" id="note-title" placeholder="Optional — leave blank to use the note text" maxlength="120" autocomplete="off" />
+                </label>
+                <label class="note-field">
+                    <span class="note-field-lbl">Details</span>
+                    <textarea id="note-details" rows="5" placeholder="Write your note…"></textarea>
+                </label>
+                <div class="note-editor-actions">
+                    <button type="button" id="note-delete" class="note-btn note-btn-danger">Delete</button>
+                    <span class="note-editor-spacer"></span>
+                    <button type="button" id="note-cancel" class="note-btn note-btn-ghost" data-note-dismiss="1">Cancel</button>
+                    <button type="button" id="note-save" class="note-btn note-btn-primary">Save</button>
+                </div>
+            </div>
+        </div>
         
+        <!-- Verse context menu (right-click / two-finger tap) -->
+        <div id="verse-context-menu" class="verse-context-menu hidden" hidden role="menu" aria-label="Verse actions">
+            <button type="button" role="menuitem" data-verse-action="note">Add/modify note</button>
+            <button type="button" role="menuitem" data-verse-action="highlight">Highlight</button>
+        </div>
+
         <div id="notify-updated" style="display:none; position: fixed; right: 10px;">&nbsp;Saved&nbsp;</div>
 
         <div id="toast"></div>
