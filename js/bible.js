@@ -463,9 +463,20 @@ $(function() {
         // Load synopsis
         showSynopsis();
 
-        // Open first chapter
+        // Open chapter 1, verse 1
         if (chaptersCounted > 0) {
-            $("#chapter-wrapper a").eq(1).click();
+            var $firstChapter = $("chapters a").first();
+            $("chapters .active").removeClass("active");
+            $firstChapter.addClass("active");
+            showChapter($firstChapter.text());
+            var $verse1 = $("verses a[data-ref='1']");
+            if ($verse1.length) {
+                if ($("#slider").hasClass("ui-slider")) {
+                    $("#slider").slider("option", "value", 1);
+                    $("#custom-handle").text(1);
+                }
+                scrollToElement($verse1);
+            }
         }
     });
 
