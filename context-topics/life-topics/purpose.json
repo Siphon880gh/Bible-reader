@@ -1,0 +1,46 @@
+{
+  "Purpose & Calling": {
+    "description": "Finding meaning, vocation, and God's purpose for your life",
+    "overview": "<p>God formed each person with purpose. Meaning is found in knowing Him, serving others, and walking in the good works prepared beforehand.</p>",
+    "subtopics": {
+      "Created for Purpose": {
+        "description": "God's design for your life",
+        "verses": [
+          {
+            "ref": "Ephesians 2:10",
+            "note": "Created in Christ Jesus unto good works"
+          },
+          {
+            "ref": "Jeremiah 29:11",
+            "note": "Thoughts of peace, and not of evil"
+          },
+          {
+            "ref": "Psalms 139:13-16",
+            "note": "Thine eyes did see my substance"
+          },
+          {
+            "ref": "Romans 8:28",
+            "note": "All things work together for good"
+          }
+        ]
+      },
+      "Serve & Shine": {
+        "description": "Living your calling",
+        "verses": [
+          {
+            "ref": "Matthew 5:16",
+            "note": "Let your light so shine"
+          },
+          {
+            "ref": "Colossians 3:23-24",
+            "note": "Do it heartily, as to the Lord"
+          },
+          {
+            "ref": "1 Peter 4:10",
+            "note": "As every man hath received the gift"
+          }
+        ]
+      }
+    }
+  }
+}

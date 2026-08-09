@@ -1,0 +1,50 @@
+{
+  "Addiction": {
+    "description": "Freedom, repentance, and hope for those bound by destructive habits",
+    "overview": "<p>Bondage to sin and habit is real. Christ offers freedom, the Spirit empowers self-control, and the church walks with the weak toward restoration.</p>",
+    "subtopics": {
+      "Freedom in Christ": {
+        "description": "Deliverance from bondage",
+        "verses": [
+          {
+            "ref": "John 8:36",
+            "note": "If the Son therefore shall make you free"
+          },
+          {
+            "ref": "Romans 6:12-14",
+            "note": "Let not sin reign"
+          },
+          {
+            "ref": "Galatians 5:1",
+            "note": "Stand fast in the liberty"
+          },
+          {
+            "ref": "2 Corinthians 5:17",
+            "note": "A new creature"
+          }
+        ]
+      },
+      "Renewed Mind & Self-Control": {
+        "description": "Walking in the Spirit",
+        "verses": [
+          {
+            "ref": "Galatians 5:16",
+            "note": "Walk in the Spirit"
+          },
+          {
+            "ref": "1 Corinthians 10:13",
+            "note": "God is faithful... a way to escape"
+          },
+          {
+            "ref": "Titus 2:11-12",
+            "note": "Denying ungodliness"
+          },
+          {
+            "ref": "Philippians 4:13",
+            "note": "I can do all things through Christ"
+          }
+        ]
+      }
+    }
+  }
+}

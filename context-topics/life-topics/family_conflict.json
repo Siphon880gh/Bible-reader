@@ -1,0 +1,46 @@
+{
+  "Family Conflict": {
+    "description": "Peace, forgiveness, and wisdom amid strained family relationships",
+    "overview": "<p>Families in Scripture are often messy. God calls for honor, forgiveness, peacemaking, and truth spoken in love.</p>",
+    "subtopics": {
+      "Peace at Home": {
+        "description": "Pursue reconciliation",
+        "verses": [
+          {
+            "ref": "Romans 12:18",
+            "note": "Live peaceably with all men"
+          },
+          {
+            "ref": "Ephesians 4:2-3",
+            "note": "Endeavouring to keep the unity"
+          },
+          {
+            "ref": "Colossians 3:13",
+            "note": "Forbearing one another"
+          },
+          {
+            "ref": "Matthew 18:15",
+            "note": "Tell him his fault between thee and him alone"
+          }
+        ]
+      },
+      "Honor & Boundaries": {
+        "description": "Wisdom in family roles",
+        "verses": [
+          {
+            "ref": "Ephesians 6:1-4",
+            "note": "Children, obey... fathers, provoke not"
+          },
+          {
+            "ref": "Exodus 20:12",
+            "note": "Honour thy father and thy mother"
+          },
+          {
+            "ref": "Proverbs 15:17",
+            "note": "Better is a dinner of herbs where love is"
+          }
+        ]
+      }
+    }
+  }
+}

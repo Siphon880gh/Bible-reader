@@ -1,0 +1,67 @@
+{
+  "Health Issues": {
+    "description": "Seeking God's strength, healing, and comfort in sickness and bodily struggle",
+    "overview": "<p>Scripture speaks to sickness, healing, and the hope of God's presence when the body fails. Believers may pray for healing, receive care, and trust God's purposes even when suffering continues.</p>",
+    "subtopics": {
+      "Prayer for Healing": {
+        "description": "Asking God for restoration",
+        "verses": [
+          {
+            "ref": "James 5:14-15",
+            "note": "Pray over the sick"
+          },
+          {
+            "ref": "Psalms 103:2-3",
+            "note": "Who healeth all thy diseases"
+          },
+          {
+            "ref": "Jeremiah 17:14",
+            "note": "Heal me, O LORD"
+          },
+          {
+            "ref": "Matthew 8:16-17",
+            "note": "He healed all that were sick"
+          }
+        ]
+      },
+      "Strength in Sickness": {
+        "description": "God's help when body is weak",
+        "verses": [
+          {
+            "ref": "2 Corinthians 12:9-10",
+            "note": "Strength made perfect in weakness"
+          },
+          {
+            "ref": "Isaiah 40:29-31",
+            "note": "He giveth power to the faint"
+          },
+          {
+            "ref": "Psalms 41:3",
+            "note": "The LORD will strengthen him upon the bed of languishing"
+          },
+          {
+            "ref": "Psalms 73:26",
+            "note": "My flesh and my heart faileth"
+          }
+        ]
+      },
+      "Compassion of Christ": {
+        "description": "Jesus cares for the afflicted",
+        "verses": [
+          {
+            "ref": "Matthew 9:35-36",
+            "note": "Moved with compassion"
+          },
+          {
+            "ref": "Mark 1:40-42",
+            "note": "I will; be thou clean"
+          },
+          {
+            "ref": "Luke 4:18",
+            "note": "Healing the brokenhearted"
+          }
+        ]
+      }
+    }
+  }
+}

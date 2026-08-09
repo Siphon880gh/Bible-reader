@@ -1,0 +1,558 @@
+{
+  "credits": {
+    "openbible": {
+      "name": "OpenBible.info",
+      "url": "https://www.openbible.info/topics/"
+    },
+    "kjvstudy": {
+      "name": "kjvstudy.org",
+      "url": "https://github.com/kennethreitz/kjvstudy.org"
+    }
+  },
+  "topics": [
+    {
+      "id": "addiction",
+      "title": "Addiction",
+      "description": "Freedom, repentance, and hope for those bound by destructive habits",
+      "source": "life",
+      "file": "life-topics/addiction.json",
+      "openbible": "addiction",
+      "aliases": [
+        "habits",
+        "substance",
+        "recovery",
+        "freedom"
+      ]
+    },
+    {
+      "id": "anger",
+      "title": "Anger",
+      "description": "Handling wrath, resentment, and conflict with wisdom and self-control",
+      "source": "life",
+      "file": "life-topics/anger.json",
+      "openbible": "anger",
+      "aliases": [
+        "wrath",
+        "temper",
+        "rage"
+      ]
+    },
+    {
+      "id": "anxiety",
+      "title": "Anxiety",
+      "description": "Overcoming worry and fear through trust in God's sovereign care",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/anxiety.json",
+      "openbible": "anxiety",
+      "aliases": []
+    },
+    {
+      "id": "baptism",
+      "title": "Baptism",
+      "description": "The ordinance signifying identification with Christ in His death, burial, and resurrection",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/baptism.json",
+      "openbible": "baptism",
+      "aliases": []
+    },
+    {
+      "id": "betrayal",
+      "title": "Betrayal",
+      "description": "Healing after broken trust, injustice, and wounds from others",
+      "source": "life",
+      "file": "life-topics/betrayal.json",
+      "openbible": "betrayal",
+      "aliases": [
+        "hurt",
+        "trust",
+        "injustice"
+      ]
+    },
+    {
+      "id": "casting_out_spirits",
+      "title": "Casting Out Spirits",
+      "description": "Authority in Christ to confront unclean spirits, resist the devil, and walk in deliverance",
+      "source": "life",
+      "file": "life-topics/casting_out_spirits.json",
+      "openbible": "casting_out_demons",
+      "aliases": [
+        "deliverance",
+        "exorcism",
+        "demons",
+        "unclean spirits",
+        "casting out demons",
+        "spiritual warfare"
+      ]
+    },
+    {
+      "id": "communion",
+      "title": "Communion",
+      "description": "The Lord's Supper commemorating Christ's sacrifice and anticipating His return",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/communion.json",
+      "openbible": "communion",
+      "aliases": []
+    },
+    {
+      "id": "contentment",
+      "title": "Contentment",
+      "description": "Satisfaction in God regardless of circumstances",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/contentment.json",
+      "openbible": "contentment",
+      "aliases": []
+    },
+    {
+      "id": "depression",
+      "title": "Depression",
+      "description": "Hope and help for heavy hearts, despair, and emotional darkness",
+      "source": "life",
+      "file": "life-topics/depression.json",
+      "openbible": "depression",
+      "aliases": [
+        "sadness",
+        "despair",
+        "hopeless"
+      ]
+    },
+    {
+      "id": "faith",
+      "title": "Faith",
+      "description": "Trust and confidence in God and His promises",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/faith.json",
+      "openbible": "faith",
+      "aliases": []
+    },
+    {
+      "id": "family_conflict",
+      "title": "Family Conflict",
+      "description": "Peace, forgiveness, and wisdom amid strained family relationships",
+      "source": "life",
+      "file": "life-topics/family_conflict.json",
+      "openbible": "family_conflict",
+      "aliases": [
+        "family",
+        "parents",
+        "siblings",
+        "conflict"
+      ]
+    },
+    {
+      "id": "fasting",
+      "title": "Fasting",
+      "description": "Voluntary abstinence from food for spiritual purposes",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/fasting.json",
+      "openbible": "fasting",
+      "aliases": []
+    },
+    {
+      "id": "fear",
+      "title": "Fear",
+      "description": "Courage and peace when afraid of the future, people, or harm",
+      "source": "life",
+      "file": "life-topics/fear.json",
+      "openbible": "fear",
+      "aliases": [
+        "afraid",
+        "courage",
+        "worry"
+      ]
+    },
+    {
+      "id": "finance_struggles",
+      "title": "Finance Struggles",
+      "description": "Trusting God with money, provision, debt, and stewardship under pressure",
+      "source": "life",
+      "file": "life-topics/finance_struggles.json",
+      "openbible": "finance_struggles",
+      "aliases": [
+        "money",
+        "debt",
+        "poverty",
+        "provision",
+        "finances"
+      ]
+    },
+    {
+      "id": "finding_love",
+      "title": "Finding Love",
+      "description": "Trusting God with relationships, marriage, and the desire for companionship",
+      "source": "life",
+      "file": "life-topics/finding_love.json",
+      "openbible": "finding_love",
+      "aliases": [
+        "dating",
+        "relationships",
+        "romance",
+        "spouse"
+      ]
+    },
+    {
+      "id": "forgiveness",
+      "title": "Forgiveness",
+      "description": "God's forgiveness and forgiving others",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/forgiveness.json",
+      "openbible": "forgiveness",
+      "aliases": []
+    },
+    {
+      "id": "generosity",
+      "title": "Generosity",
+      "description": "Giving freely and liberally as stewards of God's blessings",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/generosity.json",
+      "openbible": "generosity",
+      "aliases": []
+    },
+    {
+      "id": "grace",
+      "title": "Grace",
+      "description": "God's unmerited favor toward sinners through Jesus Christ",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/grace.json",
+      "openbible": "grace",
+      "aliases": []
+    },
+    {
+      "id": "grief_and_loss",
+      "title": "Grief and Loss",
+      "description": "Comfort for mourning, bereavement, and seasons of deep loss",
+      "source": "life",
+      "file": "life-topics/grief_and_loss.json",
+      "openbible": "grief_and_loss",
+      "aliases": [
+        "mourning",
+        "death",
+        "bereavement",
+        "comfort"
+      ]
+    },
+    {
+      "id": "guidance",
+      "title": "Guidance & Decisions",
+      "description": "Discerning God's will when facing choices and crossroads",
+      "source": "life",
+      "file": "life-topics/guidance.json",
+      "openbible": "guidance",
+      "aliases": [
+        "decisions",
+        "direction",
+        "calling",
+        "will of god"
+      ]
+    },
+    {
+      "id": "health_issues",
+      "title": "Health Issues",
+      "description": "Seeking God's strength, healing, and comfort in sickness and bodily struggle",
+      "source": "life",
+      "file": "life-topics/health_issues.json",
+      "openbible": "health_issues",
+      "aliases": [
+        "healing",
+        "sickness",
+        "illness",
+        "pain"
+      ]
+    },
+    {
+      "id": "heaven",
+      "title": "Heaven",
+      "description": "The eternal dwelling place of God and His redeemed people",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/heaven.json",
+      "openbible": "heaven",
+      "aliases": []
+    },
+    {
+      "id": "holiness",
+      "title": "Holiness",
+      "description": "Being set apart for God and conformed to His character",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/holiness.json",
+      "openbible": "holiness",
+      "aliases": []
+    },
+    {
+      "id": "holy_spirit",
+      "title": "Holy Spirit",
+      "description": "The third person of the Trinity and His work",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/holy_spirit.json",
+      "openbible": "holy_spirit",
+      "aliases": []
+    },
+    {
+      "id": "hope",
+      "title": "Hope",
+      "description": "Confident expectation based on God's promises",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/hope.json",
+      "openbible": "hope",
+      "aliases": []
+    },
+    {
+      "id": "humility",
+      "title": "Humility",
+      "description": "Lowliness of mind that exalts God and serves others",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/humility.json",
+      "openbible": "humility",
+      "aliases": []
+    },
+    {
+      "id": "joy",
+      "title": "Joy",
+      "description": "Deep gladness rooted in God's character and promises",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/joy.json",
+      "openbible": "joy",
+      "aliases": []
+    },
+    {
+      "id": "judgment",
+      "title": "Judgment",
+      "description": "God's righteous evaluation of all human beings",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/judgment.json",
+      "openbible": "judgment",
+      "aliases": []
+    },
+    {
+      "id": "loneliness",
+      "title": "Loneliness",
+      "description": "God's nearness when you feel alone, forgotten, or without close friends",
+      "source": "life",
+      "file": "life-topics/loneliness.json",
+      "openbible": "loneliness",
+      "aliases": [
+        "alone",
+        "isolation",
+        "friendship"
+      ]
+    },
+    {
+      "id": "love",
+      "title": "Love",
+      "description": "God's love and our love for Him and others",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/love.json",
+      "openbible": "love",
+      "aliases": []
+    },
+    {
+      "id": "marriage",
+      "title": "Marriage",
+      "description": "The sacred covenant between husband and wife instituted by God",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/marriage.json",
+      "openbible": "marriage",
+      "aliases": []
+    },
+    {
+      "id": "mental_health",
+      "title": "Mental Health",
+      "description": "Finding peace, hope, and strength through God's Word in times of mental and emotional struggle",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/mental_health.json",
+      "openbible": "mental_health",
+      "aliases": []
+    },
+    {
+      "id": "obedience",
+      "title": "Obedience",
+      "description": "Submitting to God's commands out of love and reverence",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/obedience.json",
+      "openbible": "obedience",
+      "aliases": []
+    },
+    {
+      "id": "parenting",
+      "title": "Parenting",
+      "description": "Biblical principles for raising children",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/parenting.json",
+      "openbible": "parenting",
+      "aliases": []
+    },
+    {
+      "id": "patience",
+      "title": "Patience",
+      "description": "Enduring trials and waiting on God with steadfast faith",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/patience.json",
+      "openbible": "patience",
+      "aliases": []
+    },
+    {
+      "id": "peace",
+      "title": "Peace",
+      "description": "The peace of God and peace with God",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/peace.json",
+      "openbible": "peace",
+      "aliases": []
+    },
+    {
+      "id": "prayer",
+      "title": "Prayer",
+      "description": "Communion with God through prayer",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/prayer.json",
+      "openbible": "prayer",
+      "aliases": []
+    },
+    {
+      "id": "purpose",
+      "title": "Purpose & Calling",
+      "description": "Finding meaning, vocation, and God's purpose for your life",
+      "source": "life",
+      "file": "life-topics/purpose.json",
+      "openbible": "purpose",
+      "aliases": [
+        "calling",
+        "career",
+        "meaning",
+        "vocation"
+      ]
+    },
+    {
+      "id": "repentance",
+      "title": "Repentance",
+      "description": "Turning from sin to God with genuine sorrow and changed life",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/repentance.json",
+      "openbible": "repentance",
+      "aliases": []
+    },
+    {
+      "id": "rest",
+      "title": "Rest",
+      "description": "Ceasing from labor to worship God and restore the soul",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/rest.json",
+      "openbible": "rest",
+      "aliases": []
+    },
+    {
+      "id": "salvation",
+      "title": "Salvation",
+      "description": "God's gift of eternal life through faith in Jesus Christ",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/salvation.json",
+      "openbible": "salvation",
+      "aliases": []
+    },
+    {
+      "id": "service",
+      "title": "Service",
+      "description": "Using one's gifts and abilities to serve God and others",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/service.json",
+      "openbible": "service",
+      "aliases": []
+    },
+    {
+      "id": "spiritual_warfare",
+      "title": "Spiritual Warfare",
+      "description": "The believer's battle against Satan and spiritual forces of evil",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/spiritual_warfare.json",
+      "openbible": "spiritual_warfare",
+      "aliases": []
+    },
+    {
+      "id": "stewardship",
+      "title": "Stewardship",
+      "description": "Managing God's resources faithfully for His glory",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/stewardship.json",
+      "openbible": "stewardship",
+      "aliases": []
+    },
+    {
+      "id": "strength",
+      "title": "Strength in Weakness",
+      "description": "God's power when you feel worn out, frail, or unable to go on",
+      "source": "life",
+      "file": "life-topics/strength.json",
+      "openbible": "strength",
+      "aliases": [
+        "weakness",
+        "tired",
+        "endurance"
+      ]
+    },
+    {
+      "id": "suffering",
+      "title": "Suffering",
+      "description": "God's purposes in trials and afflictions",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/suffering.json",
+      "openbible": "suffering",
+      "aliases": []
+    },
+    {
+      "id": "temptation",
+      "title": "Temptation",
+      "description": "Enticement to sin and God's provision for victory",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/temptation.json",
+      "openbible": "temptation",
+      "aliases": []
+    },
+    {
+      "id": "the_church",
+      "title": "The Church",
+      "description": "The body of Christ, the community of all believers",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/the_church.json",
+      "openbible": "the_church",
+      "aliases": []
+    },
+    {
+      "id": "waiting",
+      "title": "Waiting on God",
+      "description": "Patience and hope when answers, change, or breakthrough delay",
+      "source": "life",
+      "file": "life-topics/waiting.json",
+      "openbible": "waiting",
+      "aliases": [
+        "patience",
+        "delay",
+        "hope"
+      ]
+    },
+    {
+      "id": "wisdom",
+      "title": "Wisdom",
+      "description": "Skill for living according to God's design and truth",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/wisdom.json",
+      "openbible": "wisdom",
+      "aliases": []
+    },
+    {
+      "id": "work",
+      "title": "Work",
+      "description": "Labor as calling, service to God, and care for others",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/work.json",
+      "openbible": "work",
+      "aliases": []
+    },
+    {
+      "id": "worship",
+      "title": "Worship",
+      "description": "Ascribing worth to God through adoration and service",
+      "source": "kjvstudy",
+      "file": "kjvstudy-topics/worship.json",
+      "openbible": "worship",
+      "aliases": []
+    }
+  ]
+}

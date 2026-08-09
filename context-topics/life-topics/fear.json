@@ -1,0 +1,46 @@
+{
+  "Fear": {
+    "description": "Courage and peace when afraid of the future, people, or harm",
+    "overview": "<p>Fear not is among Scripture's frequent commands\u2014because God is present, powerful, and faithful when we are afraid.</p>",
+    "subtopics": {
+      "Fear Not": {
+        "description": "God's command and comfort",
+        "verses": [
+          {
+            "ref": "Isaiah 41:10",
+            "note": "Fear thou not; for I am with thee"
+          },
+          {
+            "ref": "Joshua 1:9",
+            "note": "Be strong and of a good courage"
+          },
+          {
+            "ref": "2 Timothy 1:7",
+            "note": "Spirit of power, and of love"
+          },
+          {
+            "ref": "Psalms 56:3",
+            "note": "What time I am afraid, I will trust in thee"
+          }
+        ]
+      },
+      "Perfect Love Casts Out Fear": {
+        "description": "Love over terror",
+        "verses": [
+          {
+            "ref": "1 John 4:18",
+            "note": "Perfect love casteth out fear"
+          },
+          {
+            "ref": "Psalms 27:1",
+            "note": "The LORD is my light and my salvation"
+          },
+          {
+            "ref": "Romans 8:15",
+            "note": "Not the spirit of bondage again to fear"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "Strength in Weakness": {
+    "description": "God's power when you feel worn out, frail, or unable to go on",
+    "overview": "<p>Human weakness is the stage for God's strength. He empowers the faint and invites the weary to find rest in Christ.</p>",
+    "subtopics": {
+      "Power in Weakness": {
+        "description": "God's strength for the weary",
+        "verses": [
+          {
+            "ref": "2 Corinthians 12:9",
+            "note": "My strength is made perfect in weakness"
+          },
+          {
+            "ref": "Isaiah 40:29-31",
+            "note": "He giveth power to the faint"
+          },
+          {
+            "ref": "Philippians 4:13",
+            "note": "I can do all things through Christ"
+          },
+          {
+            "ref": "Psalms 46:1",
+            "note": "God is our refuge and strength"
+          }
+        ]
+      },
+      "Rest for the Weary": {
+        "description": "Come unto me",
+        "verses": [
+          {
+            "ref": "Matthew 11:28-30",
+            "note": "Come unto me, all ye that labour"
+          },
+          {
+            "ref": "Psalms 73:26",
+            "note": "God is the strength of my heart"
+          },
+          {
+            "ref": "Nehemiah 8:10",
+            "note": "The joy of the LORD is your strength"
+          }
+        ]
+      }
+    }
+  }
+}

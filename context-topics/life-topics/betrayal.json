@@ -1,0 +1,46 @@
+{
+  "Betrayal": {
+    "description": "Healing after broken trust, injustice, and wounds from others",
+    "overview": "<p>Joseph, David, and Jesus knew betrayal. Scripture offers lament, justice, forgiveness, and the God who vindicates.</p>",
+    "subtopics": {
+      "When Trust Is Broken": {
+        "description": "Honest pain before God",
+        "verses": [
+          {
+            "ref": "Psalms 55:12-14",
+            "note": "It was not an enemy that reproached me"
+          },
+          {
+            "ref": "Psalms 41:9",
+            "note": "Mine own familiar friend"
+          },
+          {
+            "ref": "Genesis 50:20",
+            "note": "Ye thought evil against me; but God meant it unto good"
+          }
+        ]
+      },
+      "Forgive & Entrust": {
+        "description": "Healing without denial",
+        "verses": [
+          {
+            "ref": "Romans 12:19",
+            "note": "Vengeance is mine"
+          },
+          {
+            "ref": "Matthew 6:14-15",
+            "note": "If ye forgive men their trespasses"
+          },
+          {
+            "ref": "1 Peter 2:23",
+            "note": "Committed himself to him that judgeth righteously"
+          },
+          {
+            "ref": "Luke 23:34",
+            "note": "Father, forgive them"
+          }
+        ]
+      }
+    }
+  }
+}

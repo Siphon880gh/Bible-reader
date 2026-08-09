@@ -1,0 +1,46 @@
+{
+  "Anger": {
+    "description": "Handling wrath, resentment, and conflict with wisdom and self-control",
+    "overview": "<p>Anger can be righteous or destructive. Scripture urges slow responses, forgiveness, and putting away bitterness before it consumes.</p>",
+    "subtopics": {
+      "Be Slow to Wrath": {
+        "description": "Temperance with anger",
+        "verses": [
+          {
+            "ref": "James 1:19-20",
+            "note": "Slow to wrath"
+          },
+          {
+            "ref": "Proverbs 15:1",
+            "note": "A soft answer turneth away wrath"
+          },
+          {
+            "ref": "Ephesians 4:26-27",
+            "note": "Be ye angry, and sin not"
+          },
+          {
+            "ref": "Proverbs 16:32",
+            "note": "He that is slow to anger"
+          }
+        ]
+      },
+      "Put Away Bitterness": {
+        "description": "Forgiveness over resentment",
+        "verses": [
+          {
+            "ref": "Ephesians 4:31-32",
+            "note": "Be ye kind... forgiving one another"
+          },
+          {
+            "ref": "Colossians 3:8",
+            "note": "Put off anger, wrath"
+          },
+          {
+            "ref": "Matthew 5:23-24",
+            "note": "First be reconciled"
+          }
+        ]
+      }
+    }
+  }
+}

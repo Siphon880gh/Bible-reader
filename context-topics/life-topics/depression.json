@@ -1,0 +1,50 @@
+{
+  "Depression": {
+    "description": "Hope and help for heavy hearts, despair, and emotional darkness",
+    "overview": "<p>Scripture gives voice to despair and also points to hope, presence, and the morning after the night of weeping. Seek God\u2014and wise help\u2014when darkness lingers.</p>",
+    "subtopics": {
+      "Honest Lament": {
+        "description": "Bring the heaviness to God",
+        "verses": [
+          {
+            "ref": "Psalms 42:5",
+            "note": "Why art thou cast down, O my soul?"
+          },
+          {
+            "ref": "Psalms 88:1-3",
+            "note": "My soul is full of troubles"
+          },
+          {
+            "ref": "1 Kings 19:4",
+            "note": "It is enough; now, O LORD, take away my life"
+          },
+          {
+            "ref": "Job 3:20-21",
+            "note": "Wherefore is light given to him that is in misery"
+          }
+        ]
+      },
+      "Hope in the Dark": {
+        "description": "Light for a heavy heart",
+        "verses": [
+          {
+            "ref": "Psalms 30:5",
+            "note": "Weeping may endure for a night"
+          },
+          {
+            "ref": "Psalms 34:17-18",
+            "note": "The LORD is nigh unto them that are of a broken heart"
+          },
+          {
+            "ref": "Isaiah 42:3",
+            "note": "A bruised reed shall he not break"
+          },
+          {
+            "ref": "2 Corinthians 4:8-9",
+            "note": "Perplexed, but not in despair"
+          }
+        ]
+      }
+    }
+  }
+}

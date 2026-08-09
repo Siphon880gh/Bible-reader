@@ -1,0 +1,50 @@
+{
+  "Grief and Loss": {
+    "description": "Comfort for mourning, bereavement, and seasons of deep loss",
+    "overview": "<p>The Bible never treats grief lightly. God draws near to the brokenhearted, Jesus wept, and hope of resurrection sustains those who mourn.</p>",
+    "subtopics": {
+      "God Near the Brokenhearted": {
+        "description": "Comfort in mourning",
+        "verses": [
+          {
+            "ref": "Psalms 34:18",
+            "note": "The LORD is nigh unto them that are of a broken heart"
+          },
+          {
+            "ref": "Matthew 5:4",
+            "note": "Blessed are they that mourn"
+          },
+          {
+            "ref": "2 Corinthians 1:3-4",
+            "note": "The God of all comfort"
+          },
+          {
+            "ref": "Isaiah 61:1-3",
+            "note": "Bind up the brokenhearted"
+          }
+        ]
+      },
+      "Hope Beyond Death": {
+        "description": "Resurrection hope",
+        "verses": [
+          {
+            "ref": "1 Thessalonians 4:13-14",
+            "note": "Sorrow not, even as others which have no hope"
+          },
+          {
+            "ref": "John 11:25-26",
+            "note": "I am the resurrection"
+          },
+          {
+            "ref": "Revelation 21:4",
+            "note": "God shall wipe away all tears"
+          },
+          {
+            "ref": "Psalms 116:15",
+            "note": "Precious in the sight of the LORD"
+          }
+        ]
+      }
+    }
+  }
+}

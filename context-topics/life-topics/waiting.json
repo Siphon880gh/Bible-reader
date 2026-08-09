@@ -1,0 +1,46 @@
+{
+  "Waiting on God": {
+    "description": "Patience and hope when answers, change, or breakthrough delay",
+    "overview": "<p>Waiting is a spiritual discipline. God renews those who wait, keeps promises in His time, and forms character in the delay.</p>",
+    "subtopics": {
+      "Wait on the Lord": {
+        "description": "Strength for the delay",
+        "verses": [
+          {
+            "ref": "Isaiah 40:31",
+            "note": "They that wait upon the LORD"
+          },
+          {
+            "ref": "Psalms 27:14",
+            "note": "Wait on the LORD: be of good courage"
+          },
+          {
+            "ref": "Lamentations 3:25-26",
+            "note": "The LORD is good unto them that wait"
+          },
+          {
+            "ref": "Habakkuk 2:3",
+            "note": "Though it tarry, wait for it"
+          }
+        ]
+      },
+      "Hope That Endures": {
+        "description": "Trusting God's timing",
+        "verses": [
+          {
+            "ref": "Romans 8:25",
+            "note": "If we hope for that we see not"
+          },
+          {
+            "ref": "Psalms 37:7",
+            "note": "Rest in the LORD, and wait patiently"
+          },
+          {
+            "ref": "Ecclesiastes 3:11",
+            "note": "He hath made every thing beautiful in his time"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "Loneliness": {
+    "description": "God's nearness when you feel alone, forgotten, or without close friends",
+    "overview": "<p>Loneliness can be crushing. Scripture promises God's presence, invites honest lament, and calls the church to bear one another's burdens.</p>",
+    "subtopics": {
+      "God With You": {
+        "description": "Never forsaken",
+        "verses": [
+          {
+            "ref": "Deuteronomy 31:6",
+            "note": "He will not fail thee, nor forsake thee"
+          },
+          {
+            "ref": "Hebrews 13:5",
+            "note": "I will never leave thee"
+          },
+          {
+            "ref": "Psalms 139:7-10",
+            "note": "Whither shall I flee from thy presence?"
+          },
+          {
+            "ref": "Isaiah 41:10",
+            "note": "Fear thou not; for I am with thee"
+          }
+        ]
+      },
+      "Community & Friendship": {
+        "description": "Designed for fellowship",
+        "verses": [
+          {
+            "ref": "Ecclesiastes 4:9-10",
+            "note": "Two are better than one"
+          },
+          {
+            "ref": "Proverbs 18:24",
+            "note": "A friend that sticketh closer than a brother"
+          },
+          {
+            "ref": "Romans 12:10",
+            "note": "Be kindly affectioned one to another"
+          },
+          {
+            "ref": "Galatians 6:2",
+            "note": "Bear ye one another's burdens"
+          }
+        ]
+      }
+    }
+  }
+}

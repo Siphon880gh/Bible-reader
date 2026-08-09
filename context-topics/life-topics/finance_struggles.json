@@ -1,0 +1,67 @@
+{
+  "Finance Struggles": {
+    "description": "Trusting God with money, provision, debt, and stewardship under pressure",
+    "overview": "<p>Money worries are ancient. Scripture calls for trust in God's provision, honest work, generosity, and freedom from the love of money\u2014without denying real need.</p>",
+    "subtopics": {
+      "God's Provision": {
+        "description": "The Lord provides",
+        "verses": [
+          {
+            "ref": "Philippians 4:19",
+            "note": "My God shall supply all your need"
+          },
+          {
+            "ref": "Matthew 6:31-33",
+            "note": "Seek first the kingdom"
+          },
+          {
+            "ref": "Psalms 37:25",
+            "note": "I have not seen the righteous forsaken"
+          },
+          {
+            "ref": "Psalms 23:1",
+            "note": "The LORD is my shepherd; I shall not want"
+          }
+        ]
+      },
+      "Wisdom with Money": {
+        "description": "Stewardship and contentment",
+        "verses": [
+          {
+            "ref": "Proverbs 22:7",
+            "note": "The borrower is servant to the lender"
+          },
+          {
+            "ref": "1 Timothy 6:6-10",
+            "note": "Godliness with contentment"
+          },
+          {
+            "ref": "Proverbs 3:9-10",
+            "note": "Honour the LORD with thy substance"
+          },
+          {
+            "ref": "Luke 16:10-11",
+            "note": "Faithful in that which is least"
+          }
+        ]
+      },
+      "Help for the Poor": {
+        "description": "God's heart for those in need",
+        "verses": [
+          {
+            "ref": "Psalms 34:6",
+            "note": "This poor man cried"
+          },
+          {
+            "ref": "Proverbs 19:17",
+            "note": "He that hath pity upon the poor"
+          },
+          {
+            "ref": "Deuteronomy 15:7-8",
+            "note": "Open thine hand wide"
+          }
+        ]
+      }
+    }
+  }
+}
