@@ -1038,7 +1038,8 @@
   }
 
   /* ---------- First-time walkthrough ------------------------------ */
-  var LS_WALKTHROUGH = "bible.walkthroughDone";
+  var LS_WALKTHROUGH = "bible.walkthroughDone.v2";
+  var WALKTHROUGH_TOTAL = 7;
   var walkthroughStep = 0;
   var $walkthrough = null;
 
@@ -1058,6 +1059,10 @@
     return true;
   }
 
+  function walkthroughStepLabel(step) {
+    return "Step " + step + " of " + WALKTHROUGH_TOTAL;
+  }
+
   function ensureWalkthroughEl() {
     if ($walkthrough && $walkthrough.length) return $walkthrough;
     $walkthrough = $(
@@ -1067,6 +1072,7 @@
           '<p class="walkthrough-text" id="walkthrough-text"></p>' +
           '<div class="walkthrough-actions">' +
             '<button type="button" class="walkthrough-skip" id="walkthrough-skip">Skip</button>' +
+            '<button type="button" class="walkthrough-next" id="walkthrough-next">Next</button>' +
           '</div>' +
         '</div>' +
         '<div class="walkthrough-arrow" aria-hidden="true"></div>' +
@@ -1075,6 +1081,9 @@
     $("body").append($walkthrough);
     $("#walkthrough-skip").on("click", function () {
       finishWalkthrough();
+    });
+    $("#walkthrough-next").on("click", function () {
+      advanceWalkthrough();
     });
     $(window).on("resize scroll", function () {
       if (walkthroughStep && $walkthrough && !$walkthrough.hasClass("hidden")) {
@@ -1100,12 +1109,23 @@
     markWalkthroughDone();
   }
 
+  function scrollWalkthroughTarget($target) {
+    if (!$target || !$target.length) return;
+    var el = $target[0];
+    // Fixed chrome (audio bar) — no scroll needed
+    if ($target.closest("#audio-dock, #audio-bar").length) return;
+    try {
+      el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+    } catch (e) {
+      if (typeof scrollToElement === "function") scrollToElement($target);
+    }
+  }
+
   function positionWalkthrough($target) {
     if (!$walkthrough || !$target || !$target.length) return;
     var tip = $walkthrough[0];
-    var card = $walkthrough.find(".walkthrough-card")[0];
     var arrow = $walkthrough.find(".walkthrough-arrow")[0];
-    if (!tip || !card || !arrow) return;
+    if (!tip || !arrow) return;
 
     // Reset so measuring is accurate
     tip.style.left = "0px";
@@ -1117,7 +1137,8 @@
     var tipH = tip.offsetHeight || 120;
     var gap = 14;
     var pad = 12;
-    var placeBelow = rect.bottom + gap + tipH < window.innerHeight - pad;
+    var preferAbove = $target.closest("#audio-dock, #audio-bar").length > 0;
+    var placeBelow = !preferAbove && rect.bottom + gap + tipH < window.innerHeight - pad;
     var top = placeBelow ? rect.bottom + gap : rect.top - tipH - gap;
     var left = rect.left + rect.width / 2 - tipW / 2;
     left = Math.max(pad, Math.min(left, window.innerWidth - tipW - pad));
@@ -1133,54 +1154,144 @@
     arrow.style.left = arrowLeft + "px";
   }
 
-  function showWalkthroughStep(step, $target, title, text) {
+  function showWalkthroughStep(step, $target, text, opts) {
+    opts = opts || {};
     ensureWalkthroughEl();
+    if (!$target || !$target.length) return;
     walkthroughStep = step;
     clearWalkthroughTarget();
     $target.addClass("walkthrough-target");
-    $("#walkthrough-step").text(title);
+    $("#walkthrough-step").text(walkthroughStepLabel(step));
     $("#walkthrough-text").text(text);
+
+    var $next = $("#walkthrough-next");
+    if (opts.hideNext) {
+      $next.addClass("hidden").attr("hidden", true);
+    } else {
+      $next.removeClass("hidden").removeAttr("hidden");
+      $next.text(step >= WALKTHROUGH_TOTAL ? "Done" : "Next");
+    }
+
     $walkthrough.removeClass("hidden").removeAttr("hidden");
+    scrollWalkthroughTarget($target);
     positionWalkthrough($target);
-    // Re-measure after paint (fonts / wrap)
     requestAnimationFrame(function () {
       positionWalkthrough($target);
     });
+    setTimeout(function () {
+      positionWalkthrough($target);
+    }, 320);
   }
 
-  function showWalkthroughStep1() {
-    var $books = $("#books");
-    if (!$books.length) return;
-    showWalkthroughStep(
-      1,
-      $books,
-      "Step 1 of 2",
-      "Select a book to begin reading."
-    );
-  }
-
-  function showWalkthroughStep2() {
+  function waitForSelector(findFn, done, triesMax) {
     var tries = 0;
+    var max = triesMax || 40;
     var wait = setInterval(function () {
       tries++;
-      var $first = $("verses a[data-ref='1']");
-      if (!$first.length) $first = $("verses a").first();
-      if ($first.length || tries > 40) {
+      var $el = findFn();
+      if (($el && $el.length) || tries > max) {
         clearInterval(wait);
+        done($el && $el.length ? $el : $());
+      }
+    }, 120);
+  }
+
+  function showWalkthroughStepByNumber(step) {
+    if (step === 1) {
+      showWalkthroughStep(
+        1,
+        $("#books"),
+        "Select a book to begin reading.",
+        { hideNext: true }
+      );
+      return;
+    }
+
+    if (step === 2) {
+      waitForSelector(function () {
+        var $first = $("verses a[data-ref='1']");
+        return $first.length ? $first : $("verses a").first();
+      }, function ($first) {
         if (!$first.length) return;
         showWalkthroughStep(
           2,
           $first,
-          "Step 2 of 2",
-          "Tap a verse to open it — or tap the first verse to start here."
+          "Right-click or two-finger tap a verse to highlight it or add a note."
         );
-        try {
-          $first[0].scrollIntoView({ behavior: "smooth", block: "center" });
-        } catch (e) {
-          scrollToElement($first);
-        }
-      }
-    }, 120);
+      });
+      return;
+    }
+
+    if (step === 3) {
+      waitForSelector(function () {
+        return $('.chapter-step[title="Next chapter"]');
+      }, function ($nextChap) {
+        if (!$nextChap.length) $nextChap = $(".chapter-steppers .chapter-step").last();
+        showWalkthroughStep(
+          3,
+          $nextChap,
+          "Progress to other chapters with the right arrow above the chapter links."
+        );
+      });
+      return;
+    }
+
+    if (step === 4) {
+      waitForSelector(function () {
+        return $("chapters");
+      }, function ($chapters) {
+        var $target = $chapters.find("a").length ? $chapters : $("#chapter-wrapper");
+        showWalkthroughStep(
+          4,
+          $target,
+          "Or choose another chapter from the list."
+        );
+      });
+      return;
+    }
+
+    if (step === 5) {
+      waitForSelector(function () {
+        var $slider = $("#slider");
+        if ($slider.length && $slider.is(":visible")) return $slider;
+        return $("#custom-handle");
+      }, function ($slider) {
+        if (!$slider.length) $slider = $("verses");
+        showWalkthroughStep(
+          5,
+          $slider,
+          "Browse to another verse within the chapter with the verse slider."
+        );
+      });
+      return;
+    }
+
+    if (step === 6) {
+      showWalkthroughStep(
+        6,
+        $("#play-btn"),
+        "Listen to the chapter aloud from the player."
+      );
+      return;
+    }
+
+    if (step === 7) {
+      showWalkthroughStep(
+        7,
+        $("#audio-verse-toggle"),
+        "Expand the verse bar in the player to listen from a verse onwards."
+      );
+    }
+  }
+
+  function advanceWalkthrough() {
+    if (walkthroughStep < 1) return;
+    if (walkthroughStep >= WALKTHROUGH_TOTAL) {
+      finishWalkthrough();
+      return;
+    }
+    hideWalkthrough();
+    showWalkthroughStepByNumber(walkthroughStep + 1);
   }
 
   function startWalkthrough() {
@@ -1194,7 +1305,7 @@
       if (ready || tries > 80) {
         clearInterval(waitBooks);
         if (!ready) return;
-        showWalkthroughStep1();
+        showWalkthroughStepByNumber(1);
       }
     }, 100);
 
@@ -1203,12 +1314,7 @@
       var val = $("#books").val();
       if (!val || val === "blank" || val === "Choose book") return;
       hideWalkthrough();
-      showWalkthroughStep2();
-    });
-
-    $(document).on("click.walkthrough", "verses a", function () {
-      if (walkthroughStep !== 2) return;
-      finishWalkthrough();
+      showWalkthroughStepByNumber(2);
     });
   }
 

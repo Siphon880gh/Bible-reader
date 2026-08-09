@@ -2092,6 +2092,8 @@ verses a.has-note::after {
 .walkthrough-actions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: .55rem;
   margin-top: .75rem;
 }
 .walkthrough-skip {
@@ -2104,6 +2106,7 @@ verses a.has-note::after {
   padding: .35rem .45rem;
   border-radius: var(--r-sm);
   min-height: 2rem;
+  margin-right: auto;
 }
 .walkthrough-skip:hover,
 .walkthrough-skip:focus {
@@ -2111,6 +2114,24 @@ verses a.has-note::after {
   outline: none;
   background: rgba(255, 255, 255, .08);
 }
+.walkthrough-next {
+  background: var(--brass);
+  border: none;
+  color: #fff;
+  font-size: var(--fs-ui-sm);
+  font-weight: 700;
+  cursor: pointer;
+  padding: .45rem .9rem;
+  border-radius: var(--r-pill);
+  min-height: var(--tap);
+  box-shadow: var(--shadow-sm);
+}
+.walkthrough-next:hover,
+.walkthrough-next:focus {
+  background: var(--brass-soft);
+  outline: none;
+}
+.walkthrough-next.hidden { display: none !important; }
 .walkthrough-arrow {
   position: absolute;
   width: 12px;
@@ -2141,6 +2162,15 @@ verses a.has-note::after {
 verses a.walkthrough-target {
   border-radius: .35em;
   background: color-mix(in srgb, var(--amber) 55%, transparent);
+}
+chapters.walkthrough-target,
+#slider.walkthrough-target {
+  border-radius: var(--r-md);
+}
+.chapter-step.walkthrough-target,
+#play-btn.walkthrough-target,
+#audio-verse-toggle.walkthrough-target {
+  border-radius: var(--r-pill);
 }
 
 @keyframes walkthrough-pulse {
