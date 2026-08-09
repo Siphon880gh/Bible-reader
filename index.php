@@ -279,7 +279,7 @@ function asset_url($path) {
             <div class="ai-browse-backdrop" data-ai-dismiss="1"></div>
             <div class="ai-browse-card">
                 <div class="ai-browse-head" id="ai-browse-heading">AI Browse</div>
-                <p class="ai-browse-hint">Tell me your passage or verse. Format is flexible — e.g. <em>1 Corinthians 15:1-4</em>.</p>
+                <p class="ai-browse-hint">Tell me your passage or verse. Format is flexible — e.g. <em>1 Corinthians 15:1-4</em>. AI will construct a link back to our Bible app reader. We don’t have direct AI here in order to limit costs.</p>
                 <form id="ai-browse-form">
                     <label class="note-field">
                         <span class="note-field-lbl">Passage</span>
