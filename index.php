@@ -66,6 +66,13 @@
                     <span class="separator">|</span>
                     <span class="fa fa-history" onclick="goToLastSearchClicked(event)" data-toggle="toolbar" title="Jump back to your last opened search result"></span>
                 </span>
+
+                <span id="ai-toolbar" class="ai-toolbar">
+                    <button type="button" id="ai-browse-btn" class="ai-browse-btn" title="AI Browse" aria-label="AI Browse" aria-haspopup="dialog" aria-expanded="false" aria-controls="ai-browse-modal">
+                        <span class="fa fa-robot ai-browse-glyph" aria-hidden="true"></span>
+                        <span class="ai-browse-label">AI Browse</span>
+                    </button>
+                </span>
             </nav>
 
             <!-- ============ Chapters ============ -->
@@ -254,6 +261,26 @@
                     <button type="button" id="note-cancel" class="note-btn note-btn-ghost" data-note-dismiss="1">Cancel</button>
                     <button type="button" id="note-save" class="note-btn note-btn-primary">Save</button>
                 </div>
+            </div>
+        </div>
+
+        <!-- AI Browse -->
+        <div id="ai-browse-modal" class="ai-browse-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ai-browse-heading" hidden>
+            <div class="ai-browse-backdrop" data-ai-dismiss="1"></div>
+            <div class="ai-browse-card">
+                <div class="ai-browse-head" id="ai-browse-heading">AI Browse</div>
+                <p class="ai-browse-hint">Tell me your passage or verse. Format is flexible — e.g. <em>1 Corinthians 15:1-4</em>.</p>
+                <form id="ai-browse-form">
+                    <label class="note-field">
+                        <span class="note-field-lbl">Passage</span>
+                        <input type="text" id="ai-browse-input" placeholder="e.g. 1 Corinthians 15:1-4" maxlength="200" autocomplete="off" required />
+                    </label>
+                    <div class="note-editor-actions">
+                        <span class="note-editor-spacer"></span>
+                        <button type="button" class="note-btn note-btn-ghost" data-ai-dismiss="1">Cancel</button>
+                        <button type="submit" class="note-btn note-btn-primary">Open in ChatGPT</button>
+                    </div>
+                </form>
             </div>
         </div>
         

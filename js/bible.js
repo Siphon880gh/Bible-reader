@@ -392,6 +392,49 @@ function goToLastSearchClicked(event) {
         scrollToElement($lastClickedSearch);
 }
 
+function openAiBrowseModal() {
+    var $modal = $("#ai-browse-modal");
+    if (!$modal.length) return;
+    $modal.removeClass("hidden").removeAttr("hidden");
+    $("#ai-browse-btn").addClass("is-open").attr("aria-expanded", "true");
+    setTimeout(function () {
+        $("#ai-browse-input").trigger("focus").select();
+    }, 30);
+}
+
+function closeAiBrowseModal() {
+    var $modal = $("#ai-browse-modal");
+    if (!$modal.length) return;
+    $modal.addClass("hidden").attr("hidden", true);
+    $("#ai-browse-btn").removeClass("is-open").attr("aria-expanded", "false");
+}
+
+function buildAiBrowseChatGptUrl(passage) {
+    var context =
+        "When linking to this Bible reader, use URLs like " +
+        "https://wengindustries.com/app/sp/Bible/?view={\"book\":\"1 Corinthians\", \"chapter\":\"15\", \"verse\":\"1\"}&highlighted=[]# " +
+        "where view is JSON with book (full name), chapter, and verse (start verse), and highlighted is a JSON array of verse numbers. " +
+        "URL-encode the view and highlighted query values. Help me open or discuss this passage and provide a ready link.";
+    var query = passage + "\n\n" + context;
+    return "https://chatgpt.com/?q=" + encodeURIComponent(query);
+}
+
+function submitAiBrowse(event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    var passage = $.trim($("#ai-browse-input").val() || "");
+    if (!passage) {
+        $("#ai-browse-input").trigger("focus");
+        return false;
+    }
+    var url = buildAiBrowseChatGptUrl(passage);
+    closeAiBrowseModal();
+    window.open(url, "_blank", "noopener,noreferrer");
+    return false;
+}
+
 $(function() {
     window.bible = {};
     window.book = {};
@@ -429,6 +472,21 @@ $(function() {
     $("[data-toggle='toolbar']").tooltip();
 
     $("#search-form").on("submit", search);
+
+    $("#ai-browse-btn").on("click", function (e) {
+        e.preventDefault();
+        openAiBrowseModal();
+    });
+    $("#ai-browse-form").on("submit", submitAiBrowse);
+    $(document).on("click", "[data-ai-dismiss]", function (e) {
+        e.preventDefault();
+        closeAiBrowseModal();
+    });
+    $(document).on("keydown", function (e) {
+        if (e.key === "Escape" && !$("#ai-browse-modal").hasClass("hidden")) {
+            closeAiBrowseModal();
+        }
+    });
     
 });
 function saveScrollPosition(){

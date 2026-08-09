@@ -278,6 +278,116 @@ bibles a.active {
 #search-toolbar .fa-history { color: var(--ink-faint); font-size: .95rem; cursor: pointer; padding: .2rem; }
 #search-toolbar .fa-history:hover { color: var(--brass); }
 
+/* ---------- AI Browse ---------------------------------------------- */
+.ai-toolbar {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.ai-browse-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  min-width: 2.55rem;
+  min-height: var(--tap);
+  height: var(--tap);
+  padding: 0 .85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--paper-2);
+  color: var(--navy);
+  font-family: var(--ui);
+  cursor: pointer;
+  overflow: visible;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.ai-browse-btn:hover,
+.ai-browse-btn.is-open,
+.ai-browse-btn:focus-visible {
+  background: var(--paper-sunk);
+  color: var(--brass);
+  border-color: var(--line-strong);
+  outline: none;
+}
+.ai-browse-glyph {
+  flex: 0 0 auto;
+  font-size: 1rem;
+  line-height: 1;
+  width: 1.15rem;
+  text-align: center;
+}
+.ai-browse-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--fs-ui-sm);
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  line-height: 1;
+  margin-left: 0;
+  transition: max-width .22s ease, opacity .18s ease, margin-left .22s ease;
+}
+.ai-browse-btn:hover .ai-browse-label,
+.ai-browse-btn.is-open .ai-browse-label,
+.ai-browse-btn:focus-visible .ai-browse-label {
+  max-width: 7.5rem;
+  opacity: 1;
+  margin-left: .45rem;
+}
+
+.ai-browse-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.ai-browse-modal.hidden,
+.ai-browse-modal[hidden] { display: none !important; }
+.ai-browse-backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
+}
+.ai-browse-card {
+  position: relative;
+  width: min(26rem, calc(100vw - 2rem));
+  background: var(--paper-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  padding: 1.1rem 1.15rem 1.15rem;
+  z-index: 1;
+}
+.ai-browse-head {
+  font-family: var(--ui);
+  font-size: var(--fs-ui-sm);
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin-bottom: .65rem;
+}
+.ai-browse-hint {
+  font-family: var(--serif);
+  font-size: var(--fs-body);
+  color: var(--ink);
+  line-height: 1.45;
+  margin: 0 0 1rem;
+}
+.ai-browse-hint em {
+  font-style: italic;
+  color: var(--navy);
+}
+
 /* ---------- Chapters ----------------------------------------------- */
 #chapter-wrapper {
   display: block;
@@ -1909,9 +2019,10 @@ verses a.has-note::after {
 /* ---------- Responsive --------------------------------------------- */
 @media (max-width: 640px) {
   .topbar { padding: 1.15rem 0 1rem; }
-  #search-toolbar { margin-left: 0; width: 100%; }
+  #search-toolbar { margin-left: 0; flex: 1 1 auto; min-width: 0; }
   #search { width: 100%; flex: 1; }
   #search:focus { width: 100%; }
+  .ai-toolbar { flex: 0 0 auto; }
   .reader-nav { gap: .75rem; padding: .9rem 0; }
   .picker { width: 100%; justify-content: space-between; }
   #books { flex: 1; }
