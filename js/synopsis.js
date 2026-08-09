@@ -1,5 +1,4 @@
 window.synopsisList = [];
-window.oldSynopsis = "";
 
 /** BibleHub path slugs (Song of Solomon uses "songs" on biblehub.com). */
 window.bibleHubSlugs = {
@@ -87,41 +86,6 @@ $(function() {
         window.synopsisList = json;
     });
 });
-
-function changedSummary() {
-
-    if(window.oldSynopsis===$("#summary").text()) {
-        return;
-    }
-    window.oldSynopsis=$("#summary").text();
-
-    var password = prompt("Please enter the password to make changes", "");
-
-    let params = {
-        password: password, // brief test
-        title: $("#books").val(),
-        summary: $("#summary").text(),
-    }
-
-    $.get("access.php", params)
-     .done((res)=> {
-         if(res==="failed") {
-            alert("Error: Incorrect password. Not saved.");
-         } else {
-            // Saved confirmation message
-            $("#notify-updated").fadeIn(400);
-            setTimeout(()=>{
-                $("#notify-updated").fadeOut(400);
-            }, 500);
-
-            // Update local copy so can click back and forth without it reverting to an old synopsis
-            const titleSelected = $("#books").val();
-            var i = synopsisList.findIndex((obj)=> { return obj.titleMatch.match(new RegExp(titleSelected, 'i')); });
-            synopsisList[i].synopsis = $("#summary").html();
-
-        } // else
-     });
-}
 
 function findSynopsisEntry(titleMatch) {
     for (var i = 0; i < window.synopsisList.length; i++) {
@@ -370,11 +334,9 @@ function showSynopsis() {
         });
         if (matchedSynopsis.length) {
             if (isHomeStudy) {
-                // Home overview image — not editable (no password prompt).
                 $bookBody.append(`<div class="home-study-visual">${matchedSynopsis}</div>`);
             } else {
-                $bookBody.append(`<p id="summary" contenteditable="true" onblur="changedSummary();">${matchedSynopsis}</p>`);
-                window.oldSynopsis = matchedSynopsis;
+                $bookBody.append(`<p id="summary">${matchedSynopsis}</p>`);
             }
         } else if (matchedLinks.length === 0) {
             // empty

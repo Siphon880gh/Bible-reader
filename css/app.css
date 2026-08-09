@@ -2019,17 +2019,6 @@ body.audio-verse-open #audio-bar {
 #scroll-back-down { bottom: 5.5rem !important; }
 #scroll-back-down .fa { font-size: 1.2rem; }
 
-#notify-updated {
-  bottom: 5.5rem !important;
-  background: var(--ok) !important;
-  color: #fff !important;
-  border: none !important;
-  border-radius: var(--r-pill) !important;
-  box-shadow: var(--shadow-md);
-  padding: .5rem 1rem !important;
-  font-weight: 600;
-}
-
 /* toast (share/save feedback) */
 #toast {
   position: fixed;

@@ -382,8 +382,6 @@ function asset_url($path) {
             <button type="button" role="menuitem" data-verse-action="highlight">Highlight</button>
         </div>
 
-        <div id="notify-updated" style="display:none; position: fixed; right: 10px;">&nbsp;Saved&nbsp;</div>
-
         <div id="toast"></div>
 
         <!-- jQuery UI -->
