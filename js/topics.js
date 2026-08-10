@@ -26,7 +26,7 @@
     if (indexReady) return indexReady;
     indexReady = $.getJSON(INDEX_URL).then(function (data) {
       allTopics = (data && data.topics) ? data.topics.slice() : [];
-      filtered = allTopics.slice();
+      filtered = expandTopicRows(allTopics);
       return data;
     }).fail(function () {
       allTopics = [];
@@ -56,9 +56,52 @@
     return hay.indexOf(q) !== -1;
   }
 
+  function titleCaseAlias(alias) {
+    return String(alias || "")
+      .replace(/[_-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/\b([a-z])/g, function (m, ch) { return ch.toUpperCase(); });
+  }
+
+  /** Expand each topic + its aliases into browse rows (same file/id, no duplicated JSON). */
+  function expandTopicRows(topics) {
+    var rows = [];
+    (topics || []).forEach(function (t) {
+      var aliases = (t.aliases || []).map(titleCaseAlias).filter(Boolean);
+      var primaryAlias = aliases[0] || "";
+      var canonicalTitle = primaryAlias
+        ? (t.title + " (" + primaryAlias + ")")
+        : t.title;
+      rows.push({
+        id: t.id,
+        title: canonicalTitle,
+        description: t.description || "",
+        sortKey: norm(t.title)
+      });
+      aliases.forEach(function (aliasTitle) {
+        rows.push({
+          id: t.id,
+          title: aliasTitle + " (" + t.title + ")",
+          description: t.description || "",
+          sortKey: norm(aliasTitle)
+        });
+      });
+    });
+    rows.sort(function (a, b) {
+      if (a.sortKey < b.sortKey) return -1;
+      if (a.sortKey > b.sortKey) return 1;
+      if (a.title < b.title) return -1;
+      if (a.title > b.title) return 1;
+      return 0;
+    });
+    return rows;
+  }
+
   function applyFilter(query) {
     var q = norm(query);
-    filtered = allTopics.filter(function (t) { return topicMatches(t, q); });
+    var matched = allTopics.filter(function (t) { return topicMatches(t, q); });
+    filtered = expandTopicRows(matched);
     page = 0;
     renderList();
     renderPager();
@@ -108,7 +151,8 @@
       hideSuggest();
       return;
     }
-    var matches = allTopics.filter(function (t) { return topicMatches(t, q); }).slice(0, SUGGEST_MAX);
+    var matches = expandTopicRows(allTopics.filter(function (t) { return topicMatches(t, q); }))
+      .slice(0, SUGGEST_MAX);
     if (!matches.length) {
       hideSuggest();
       return;
