@@ -536,7 +536,8 @@ bibles a[data-tip]:focus-visible::before {
 .topics-card {
   position: relative;
   width: min(56rem, calc(100vw - 1.5rem));
-  max-height: min(92vh, 48rem);
+  height: min(calc(100vh - 2rem), 48rem);
+  max-height: min(calc(100vh - 2rem), 48rem);
   display: flex;
   flex-direction: column;
   background: var(--paper-2);
@@ -546,6 +547,7 @@ bibles a[data-tip]:focus-visible::before {
   padding: 1.15rem 1.25rem 1.05rem;
   z-index: 1;
   overflow: hidden;
+  box-sizing: border-box;
 }
 .topics-card-head {
   display: flex;
@@ -627,16 +629,17 @@ bibles a[data-tip]:focus-visible::before {
 }
 
 .topics-list {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-height: 0;
   overflow: auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .65rem;
   align-content: start;
-  height: min(62vh, 30rem);
-  min-height: min(62vh, 30rem);
-  max-height: min(62vh, 30rem);
-  padding: .1rem .2rem .25rem 0;
+  align-items: start;
+  padding: .15rem .25rem 1.75rem 0;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
 }
 .topics-list .topics-empty {
   grid-column: 1 / -1;
@@ -644,16 +647,19 @@ bibles a[data-tip]:focus-visible::before {
 .topics-item {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
+  justify-content: flex-start;
   gap: .35rem;
   width: 100%;
-  min-height: 6.5rem;
-  height: 100%;
+  min-width: 0;
+  height: auto;
   text-align: left;
   background: linear-gradient(180deg, var(--paper-2), var(--paper));
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  padding: .85rem .9rem;
+  padding: .8rem .9rem;
+  box-sizing: border-box;
+  overflow: visible;
   cursor: pointer;
   color: inherit;
   font-family: inherit;
@@ -668,20 +674,30 @@ bibles a[data-tip]:focus-visible::before {
   transform: translateY(-1px);
 }
 .topics-item-title {
+  display: block;
+  width: 100%;
   font-family: var(--serif);
   font-weight: 600;
   font-size: var(--fs-ui-md);
   color: var(--navy);
-  line-height: 1.25;
+  line-height: 1.35;
+  margin: 0;
+  padding: 0;
+  overflow-wrap: break-word;
 }
 .topics-item-desc {
+  display: -webkit-box;
+  width: 100%;
   font-size: var(--fs-ui-sm);
   color: var(--ink-soft);
-  line-height: 1.35;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  line-height: 1.4;
+  margin: 0;
+  padding: 0;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow-wrap: break-word;
 }
 
 @media (max-width: 900px) {
@@ -690,20 +706,21 @@ bibles a[data-tip]:focus-visible::before {
   }
 }
 @media (max-width: 560px) {
+  .topics-modal {
+    padding: .5rem;
+    align-items: stretch;
+  }
   .topics-card {
     width: calc(100vw - 1rem);
-    max-height: 94vh;
+    height: calc(100vh - 1rem);
+    max-height: calc(100vh - 1rem);
     padding: 1rem .9rem .9rem;
+    border-radius: var(--r-md);
   }
   .topics-list {
     grid-template-columns: 1fr;
-    height: min(58vh, 26rem);
-    min-height: min(58vh, 26rem);
-    max-height: min(58vh, 26rem);
-    gap: .5rem;
-  }
-  .topics-item {
-    min-height: 0;
+    gap: .55rem;
+    padding-bottom: 2rem;
   }
 }
 
@@ -712,8 +729,13 @@ bibles a[data-tip]:focus-visible::before {
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
-  margin-top: .75rem;
+  margin-top: .35rem;
+  padding-top: .55rem;
+  border-top: 1px solid var(--line);
   flex: 0 0 auto;
+  background: var(--paper-2);
+  position: relative;
+  z-index: 1;
 }
 .topics-page-label {
   font-size: var(--fs-ui-sm);
@@ -722,7 +744,7 @@ bibles a[data-tip]:focus-visible::before {
 }
 
 .topics-detail-view {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   overflow: auto;
   min-height: 0;
 }
@@ -836,8 +858,9 @@ bibles a[data-tip]:focus-visible::before {
 #topics-browse-view {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
+  overflow: hidden;
 }
 #topics-browse-view.hidden,
 #topics-browse-view[hidden] { display: none !important; }
@@ -2599,6 +2622,80 @@ verses a.has-note::after {
 }
 .verse-context-menu button:active {
   background: color-mix(in srgb, var(--amber) 80%, var(--brass-soft));
+}
+
+/* ---------- Verse action modal (two-finger tap) ------------------ */
+.verse-action-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1rem;
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+.verse-action-modal.hidden,
+.verse-action-modal[hidden] { display: none !important; }
+.verse-action-backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
+}
+.verse-action-card {
+  position: relative;
+  width: min(24rem, calc(100vw - 2rem));
+  background: var(--paper-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  padding: 1rem 1rem .85rem;
+}
+.verse-action-head {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin: 0 0 .25rem;
+}
+.verse-action-ref {
+  margin: 0 0 .75rem;
+  font-family: var(--serif);
+  font-size: var(--fs-ui-sm);
+  color: var(--ink-faint);
+}
+.verse-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  margin-bottom: .75rem;
+}
+.verse-action-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: var(--r-sm);
+  padding: .85rem .95rem;
+  min-height: var(--tap);
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.verse-action-list button:hover,
+.verse-action-list button:focus {
+  background: var(--amber);
+  outline: none;
+}
+@media (min-width: 641px) {
+  .verse-action-modal {
+    align-items: center;
+  }
 }
 
 @media (max-width: 640px) {
