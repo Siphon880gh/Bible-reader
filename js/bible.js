@@ -103,6 +103,76 @@ function showChapter(override) {
         if (typeof showChapterStudy === "function") {
             showChapterStudy(chapter + 1);
         }
+
+        updateNextReadingNav();
+}
+
+function clearNextReadingNav() {
+    var $nav = $("#next-reading");
+    if (!$nav.length) return;
+    $nav.attr("hidden", true).empty();
+}
+
+function updateNextReadingNav() {
+    var $nav = $("#next-reading");
+    if (!$nav.length) return;
+
+    var currentBook = window.book;
+    if (!currentBook || !currentBook.chapters || !currentBook.chapters.length) {
+        clearNextReadingNav();
+        return;
+    }
+
+    var chapterNum = parseInt($("chapters a.active").text(), 10) || 0;
+    var totalChapters = currentBook.chapters.length;
+
+    if (chapterNum > 0 && chapterNum < totalChapters) {
+        var nextChap = chapterNum + 1;
+        $nav.removeAttr("hidden").html(
+            '<a href="#" class="next-reading-link" onclick="goNextChapter(); return false;">' +
+            'Next chapter <span class="next-reading-meta">' + nextChap + '</span>' +
+            ' <span class="next-reading-arrow" aria-hidden="true">&rsaquo;</span></a>'
+        );
+        return;
+    }
+
+    var $books = $("#books");
+    if (!$books.length || !$books[0]) {
+        clearNextReadingNav();
+        return;
+    }
+
+    var selectedIndex = $books[0].selectedIndex;
+    var optionCount = $books.find("option").length;
+    if (selectedIndex >= 0 && selectedIndex + 1 < optionCount) {
+        var nextBookName = $books.find("option").eq(selectedIndex + 1).text();
+        $nav.removeAttr("hidden").html(
+            '<a href="#" class="next-reading-link" onclick="goNextBookFromReading(); return false;">' +
+            'Next book <span class="next-reading-meta">' + nextBookName + '</span>' +
+            ' <span class="next-reading-arrow" aria-hidden="true">&rsaquo;</span></a>'
+        );
+        return;
+    }
+
+    clearNextReadingNav();
+}
+
+function goNextChapter() {
+    var $next = $("chapters a.active").next("a");
+    if (!$next.length) return;
+    $("chapters a.active").removeClass("active");
+    $next.addClass("active");
+    showChapter($next.text());
+    scrollToElement($("verses"));
+}
+
+function goNextBookFromReading() {
+    var $books = $("#books");
+    if (!$books.length || !$books[0]) return;
+    var selectedIndex = $books[0].selectedIndex;
+    var optionCount = $books.find("option").length;
+    if (selectedIndex + 1 >= optionCount) return;
+    changeBook(selectedIndex + 1);
 }
 
 function persistTooltip() {
@@ -454,6 +524,7 @@ $(function() {
         } else {
             window.book = {};
             $("verses").html("");
+            clearNextReadingNav();
             $("#slider").css("display", "none");
             if (typeof syncAudioVerseSlider === "function") syncAudioVerseSlider(0);
             if (typeof setAudioVersePanelOpen === "function") setAudioVersePanelOpen(false);

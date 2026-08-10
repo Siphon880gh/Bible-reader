@@ -1378,6 +1378,54 @@ verses {
 verses:empty {
   display: none;
 }
+
+/* ---------- Continue reading (after verses) ------------------------ */
+.next-reading {
+  display: flex;
+  justify-content: center;
+  max-width: var(--reading);
+  width: 100%;
+  margin: 1.25rem auto 0;
+  box-sizing: border-box;
+}
+.next-reading[hidden] {
+  display: none !important;
+}
+.next-reading-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .7rem 1.1rem;
+  min-height: var(--tap);
+  color: var(--navy) !important;
+  text-decoration: none;
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  letter-spacing: .01em;
+  border-bottom: 2px solid color-mix(in srgb, var(--brass) 55%, transparent);
+  transition: color .15s ease, border-color .15s ease;
+}
+.next-reading-link:hover,
+.next-reading-link:focus {
+  color: var(--brass) !important;
+  border-bottom-color: var(--brass);
+  text-decoration: none;
+}
+.next-reading-meta {
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.next-reading-link:hover .next-reading-meta,
+.next-reading-link:focus .next-reading-meta {
+  color: inherit;
+}
+.next-reading-arrow {
+  font-size: 1.15em;
+  line-height: 1;
+  color: var(--brass);
+}
+
 verses a {
   color: var(--ink) !important;
   text-decoration: none;

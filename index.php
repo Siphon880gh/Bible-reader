@@ -161,6 +161,9 @@ function asset_url($path) {
             <!-- ============ Scripture ============ -->
             <verses></verses>
 
+            <!-- ============ Continue reading (next chapter / next book) ============ -->
+            <nav id="next-reading" class="next-reading" hidden aria-label="Continue reading"></nav>
+
             <!-- ============ Search results ============ -->
             <results></results>
 
