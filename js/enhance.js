@@ -628,16 +628,27 @@
     if (e.key === "Escape") {
       if (!$("#note-editor").hasClass("hidden")) closeNoteEditor();
       hideVerseContextMenu();
+      hideVerseActionModal();
+      verseMenuTarget = null;
     }
   });
 
-  /* ---------- Verse context menu (note / highlight) --------------- */
+  /* ---------- Verse context menu / action modal ------------------- */
   var verseMenuTarget = null;
   var verseTouchTimer = null;
   var verseTouchMoved = false;
 
   function hideVerseContextMenu() {
     $("#verse-context-menu").addClass("hidden").attr("hidden", true);
+  }
+
+  function hideVerseActionModal() {
+    $("#verse-action-modal").addClass("hidden").attr("hidden", true);
+  }
+
+  function clearVerseActionUi() {
+    hideVerseContextMenu();
+    hideVerseActionModal();
     verseMenuTarget = null;
   }
 
@@ -652,13 +663,31 @@
     $menu.css({ left: left + "px", top: top + "px" });
   }
 
+  function syncHighlightActionLabels(verseEl) {
+    var label = $(verseEl).hasClass("highlighted") ? "Remove highlight" : "Highlight";
+    $('#verse-context-menu [data-verse-action="highlight"]').text(label);
+    $('#verse-action-modal [data-verse-action="highlight"]').text(label);
+  }
+
   function showVerseContextMenu(verseEl, clientX, clientY) {
     if (!verseEl) return;
+    hideVerseActionModal();
     verseMenuTarget = verseEl;
-    var $verse = $(verseEl);
-    var $hlBtn = $('#verse-context-menu [data-verse-action="highlight"]');
-    $hlBtn.text($verse.hasClass("highlighted") ? "Remove highlight" : "Highlight");
+    syncHighlightActionLabels(verseEl);
     placeVerseContextMenu(clientX, clientY);
+  }
+
+  function showVerseActionModal(verseEl) {
+    if (!verseEl) return;
+    hideVerseContextMenu();
+    verseMenuTarget = verseEl;
+    syncHighlightActionLabels(verseEl);
+    var ref = verseRefFromEl(verseEl);
+    var label = ref
+      ? (ref.book + " " + ref.chapter + ":" + ref.verse)
+      : ("Verse " + ($(verseEl).attr("data-ref") || ""));
+    $("#verse-action-ref").text(label);
+    $("#verse-action-modal").removeClass("hidden").removeAttr("hidden");
   }
 
   function verseRefFromEl(el) {
@@ -669,51 +698,73 @@
     return { book: book, chapter: chapter, verse: verse, el: el };
   }
 
-  $(document).on("contextmenu", "verses a[data-ref]", function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    showVerseContextMenu(this, e.clientX, e.clientY);
-  });
+  function versePlainText(el) {
+    return String($(el).text() || "").replace(/\s+/g, " ").trim();
+  }
 
-  // Two-finger tap / long-press on touch: open the same menu
-  $(document).on("touchstart", "verses a[data-ref]", function (e) {
-    var touches = e.originalEvent && e.originalEvent.touches;
-    verseTouchMoved = false;
-    clearTimeout(verseTouchTimer);
-    var el = this;
-    if (touches && touches.length >= 2) {
-      e.preventDefault();
-      var t = touches[0];
-      showVerseContextMenu(el, t.clientX, t.clientY);
+  function verseClipboardText(el) {
+    var ref = verseRefFromEl(el);
+    var text = versePlainText(el);
+    if (!ref) return text;
+    return ref.book + " " + ref.chapter + ":" + ref.verse + " — " + text;
+  }
+
+  function buildAiExplainVerseUrl(el) {
+    var ref = verseRefFromEl(el);
+    var text = versePlainText(el);
+    var passage = ref
+      ? (ref.book + " " + ref.chapter + ":" + ref.verse + " — " + text)
+      : text;
+    return "https://chatgpt.com/?q=" + encodeURIComponent("please explain this verse " + passage);
+  }
+
+  function copyTextToClipboard(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { showToast(okMsg || "Copied"); },
+        function () { fallbackCopyText(text, okMsg); }
+      );
       return;
     }
-    // Long-press (~480ms) as a touch-friendly alternative
-    if (touches && touches.length === 1) {
-      var t1 = touches[0];
-      verseTouchTimer = setTimeout(function () {
-        if (verseTouchMoved) return;
-        showVerseContextMenu(el, t1.clientX, t1.clientY);
-      }, 480);
+    fallbackCopyText(text, okMsg);
+  }
+
+  function fallbackCopyText(text, okMsg) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(okMsg || "Copied");
+    } catch (err) {
+      showToast("Could not copy");
     }
-  });
+  }
 
-  $(document).on("touchmove", "verses a[data-ref]", function () {
-    verseTouchMoved = true;
-    clearTimeout(verseTouchTimer);
-  });
-
-  $(document).on("touchend touchcancel", "verses a[data-ref]", function () {
-    clearTimeout(verseTouchTimer);
-  });
-
-  $(document).on("click", "#verse-context-menu [data-verse-action]", function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    var action = $(this).attr("data-verse-action");
-    var target = verseMenuTarget;
-    hideVerseContextMenu();
+  function runVerseAction(action, target) {
     if (!target) return;
     var ref = verseRefFromEl(target);
+    if (action === "copy") {
+      var clip = verseClipboardText(target);
+      if (!clip) {
+        showToast("Nothing to copy");
+        return;
+      }
+      copyTextToClipboard(clip, "Verse copied");
+      return;
+    }
+    if (action === "ai-explain") {
+      if (!ref) {
+        showToast("Choose a book and chapter first");
+        return;
+      }
+      window.open(buildAiExplainVerseUrl(target), "_blank", "noopener,noreferrer");
+      return;
+    }
     if (!ref) {
       showToast("Choose a book and chapter first");
       return;
@@ -736,14 +787,64 @@
         refreshHighlightNav();
       }
     }
+  }
+
+  $(document).on("contextmenu", "verses a[data-ref]", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    showVerseContextMenu(this, e.clientX, e.clientY);
   });
 
-  $(document).on("mousedown touchstart", "#verse-context-menu", function (e) {
+  // Two-finger tap → modal; long-press → floating menu
+  $(document).on("touchstart", "verses a[data-ref]", function (e) {
+    var touches = e.originalEvent && e.originalEvent.touches;
+    verseTouchMoved = false;
+    clearTimeout(verseTouchTimer);
+    var el = this;
+    if (touches && touches.length >= 2) {
+      e.preventDefault();
+      showVerseActionModal(el);
+      return;
+    }
+    if (touches && touches.length === 1) {
+      var t1 = touches[0];
+      verseTouchTimer = setTimeout(function () {
+        if (verseTouchMoved) return;
+        showVerseContextMenu(el, t1.clientX, t1.clientY);
+      }, 480);
+    }
+  });
+
+  $(document).on("touchmove", "verses a[data-ref]", function () {
+    verseTouchMoved = true;
+    clearTimeout(verseTouchTimer);
+  });
+
+  $(document).on("touchend touchcancel", "verses a[data-ref]", function () {
+    clearTimeout(verseTouchTimer);
+  });
+
+  $(document).on("click", "#verse-context-menu [data-verse-action], #verse-action-modal [data-verse-action]", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var action = $(this).attr("data-verse-action");
+    var target = verseMenuTarget;
+    clearVerseActionUi();
+    runVerseAction(action, target);
+  });
+
+  $(document).on("click", "[data-verse-action-dismiss]", function (e) {
+    e.preventDefault();
+    clearVerseActionUi();
+  });
+
+  $(document).on("mousedown touchstart", "#verse-context-menu, #verse-action-modal .verse-action-card", function (e) {
     e.stopPropagation();
   });
 
   $(document).on("click", function (e) {
     if ($(e.target).closest("#verse-context-menu").length) return;
+    if ($(e.target).closest("#verse-action-modal").length) return;
     hideVerseContextMenu();
   });
 
@@ -1297,7 +1398,7 @@
         showWalkthroughStep(
           2,
           $first,
-          "Right-click or two-finger tap a verse to highlight it or add a note."
+          "Right-click, long-press, or two-finger tap a verse for Copy, AI explain, highlight, or notes."
         );
       });
       return;

@@ -376,10 +376,31 @@ function asset_url($path) {
             </button>
         </div>
         
-        <!-- Verse context menu (right-click / two-finger tap) -->
+        <!-- Verse context menu (right-click / long-press) -->
         <div id="verse-context-menu" class="verse-context-menu hidden" hidden role="menu" aria-label="Verse actions">
+            <button type="button" role="menuitem" data-verse-action="copy">Copy</button>
+            <button type="button" role="menuitem" data-verse-action="ai-explain">AI explain verse</button>
             <button type="button" role="menuitem" data-verse-action="note">Add/modify note</button>
             <button type="button" role="menuitem" data-verse-action="highlight">Highlight</button>
+        </div>
+
+        <!-- Verse actions modal (two-finger tap on touch) -->
+        <div id="verse-action-modal" class="verse-action-modal hidden" role="dialog" aria-modal="true" aria-labelledby="verse-action-heading" hidden>
+            <div class="verse-action-backdrop" data-verse-action-dismiss="1"></div>
+            <div class="verse-action-card">
+                <div class="verse-action-head" id="verse-action-heading">Verse actions</div>
+                <p class="verse-action-ref" id="verse-action-ref"></p>
+                <div class="verse-action-list" role="menu">
+                    <button type="button" role="menuitem" data-verse-action="copy">Copy</button>
+                    <button type="button" role="menuitem" data-verse-action="ai-explain">AI explain verse</button>
+                    <button type="button" role="menuitem" data-verse-action="note">Add/modify note</button>
+                    <button type="button" role="menuitem" data-verse-action="highlight">Highlight</button>
+                </div>
+                <div class="note-editor-actions">
+                    <span class="note-editor-spacer"></span>
+                    <button type="button" class="note-btn note-btn-ghost" data-verse-action-dismiss="1">Cancel</button>
+                </div>
+            </div>
         </div>
 
         <div id="toast"></div>
