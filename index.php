@@ -77,10 +77,11 @@ function asset_url($path) {
                     </button>
                     <span id="search-panel" class="icon-expand-panel">
                         <span class="icon-expand-panel-inner search-panel-inner">
-                            <form id="search-form"><input type="text" id="search" placeholder="Search the whole Bible" autocomplete="off" /></form>
+                            <form id="search-form"><input type="text" id="search" placeholder="Search the whole Bible" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-book-suggest" aria-haspopup="listbox" /></form>
                             <button type="button" class="search-action fa fa-arrow-circle-right" id="search-go" title="Search" aria-label="Run search"></button>
                         </span>
                     </span>
+                    <div id="search-book-suggest" class="search-book-suggest" hidden role="listbox" aria-label="Open book"></div>
                 </span>
 
                 <span id="topics-toolbar" class="topics-toolbar">

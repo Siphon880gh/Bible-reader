@@ -475,6 +475,7 @@ $(function() {
 })
 
 function search(event) {
+    hideBookSuggest();
     var results=[],
         searchTerm = $("#search").val();
 
@@ -676,11 +677,186 @@ function setSearchBarOpen(open) {
         setTimeout(function () {
             $("#search").trigger("focus");
         }, 280);
+    } else {
+        hideBookSuggest();
     }
 }
 
 function toggleSearchBar() {
     setSearchBarOpen(!$("#search-toolbar").hasClass("is-open"));
+}
+
+var searchBookSuggestIndex = -1;
+var SEARCH_BOOK_SUGGEST_MAX = 8;
+var searchBookSuggestPaused = false;
+
+function normBookQuery(s) {
+    return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function levenshtein(a, b) {
+    var m = a.length;
+    var n = b.length;
+    var i;
+    var j;
+    if (a === b) return 0;
+    if (!m) return n;
+    if (!n) return m;
+    if (Math.abs(m - n) > 2) return 3;
+    var v0 = new Array(n + 1);
+    var v1 = new Array(n + 1);
+    for (j = 0; j <= n; j++) v0[j] = j;
+    for (i = 0; i < m; i++) {
+        v1[0] = i + 1;
+        for (j = 0; j < n; j++) {
+            var cost = a.charAt(i) === b.charAt(j) ? 0 : 1;
+            v1[j + 1] = Math.min(v1[j] + 1, v0[j + 1] + 1, v0[j] + cost);
+        }
+        for (j = 0; j <= n; j++) v0[j] = v1[j];
+    }
+    return v1[n];
+}
+
+function getBibleBooks() {
+    var books = [];
+    if (!window.bible || !window.bible.books) return books;
+    for (var i = 0; i < window.bible.books.length; i++) {
+        var b = window.bible.books[i];
+        if (b && b.name) books.push({ name: b.name, abbrev: b.abbrev || "" });
+    }
+    return books;
+}
+
+function bookMatchQueries(raw) {
+    var q = normBookQuery(raw);
+    var queries = [];
+    if (q) queries.push(q);
+    var m = q.match(/^(.*?)(?:\s+\d+.*)$/);
+    if (m && m[1] && m[1] !== q) queries.push(m[1]);
+    return queries;
+}
+
+function scoreBookName(book, q) {
+    var n = normBookQuery(book.name);
+    if (!q || !n) return 0;
+    if (n === q) return 400;
+    var abbrev = normBookQuery(book.abbrev);
+    if (abbrev && abbrev === q) return 350;
+    var nCompact = n.replace(/ /g, "");
+    var qCompact = q.replace(/ /g, "");
+    if (n.indexOf(q) === 0) return 300 + Math.min(q.length, 40);
+    if (nCompact.indexOf(qCompact) === 0) return 280 + Math.min(qCompact.length, 40);
+    var words = n.split(" ");
+    var i;
+    for (i = 0; i < words.length; i++) {
+        if (words[i].indexOf(q) === 0) return 240 + Math.min(q.length, 40);
+    }
+    if (abbrev && q.length >= 2 && abbrev.indexOf(q) === 0) return 260;
+    if (n.indexOf(q) !== -1) return 200;
+    if (nCompact.indexOf(qCompact) !== -1) return 180;
+    if (q.length < 3) return 0;
+    var maxD = q.length >= 6 ? 2 : 1;
+    var last = words[words.length - 1];
+    var d = levenshtein(n, q);
+    if (d <= maxD) return 120 - d;
+    d = levenshtein(last, q);
+    if (d <= maxD) return 110 - d;
+    d = levenshtein(nCompact, qCompact);
+    if (d <= maxD) return 100 - d;
+    return 0;
+}
+
+function matchBooksForQuery(raw) {
+    var queries = bookMatchQueries(raw);
+    if (!queries.length) return [];
+    var books = getBibleBooks();
+    var scored = [];
+    var i;
+    var j;
+    for (i = 0; i < books.length; i++) {
+        var best = 0;
+        for (j = 0; j < queries.length; j++) {
+            var s = scoreBookName(books[i], queries[j]);
+            if (s > best) best = s;
+        }
+        if (best > 0) scored.push({ name: books[i].name, score: best });
+    }
+    scored.sort(function (a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.name.length - b.name.length;
+    });
+    var out = [];
+    for (i = 0; i < scored.length && out.length < SEARCH_BOOK_SUGGEST_MAX; i++) {
+        out.push(scored[i].name);
+    }
+    return out;
+}
+
+function hideBookSuggest() {
+    $("#search-book-suggest").attr("hidden", true).empty();
+    $("#search-toolbar").removeClass("has-book-suggest");
+    $("#search").attr("aria-expanded", "false").removeAttr("aria-activedescendant");
+    searchBookSuggestIndex = -1;
+}
+
+function renderBookSuggest(query) {
+    if (searchBookSuggestPaused) {
+        hideBookSuggest();
+        return;
+    }
+    var matches = matchBooksForQuery(query);
+    var $box = $("#search-book-suggest");
+    if (!matches.length) {
+        hideBookSuggest();
+        return;
+    }
+    $box.empty().append($('<div class="search-book-suggest-head"/>').text("Open book:"));
+    matches.forEach(function (name, i) {
+        $box.append(
+            $('<button type="button" class="search-book-suggest-item" role="option"/>')
+                .attr("id", "search-book-opt-" + i)
+                .attr("data-book", name)
+                .text(name)
+        );
+    });
+    $box.append(
+        $('<button type="button" class="search-book-suggest-note"/>')
+            .text("Or you can search passages")
+    );
+    $box.removeAttr("hidden");
+    $("#search-toolbar").addClass("has-book-suggest");
+    $("#search").attr("aria-expanded", "true");
+    searchBookSuggestIndex = -1;
+}
+
+function pauseBookSuggest() {
+    searchBookSuggestPaused = true;
+    hideBookSuggest();
+}
+
+function resumeBookSuggest() {
+    if (!searchBookSuggestPaused) return;
+    searchBookSuggestPaused = false;
+    renderBookSuggest($("#search").val());
+}
+
+function setActiveBookSuggest(index) {
+    var $items = $("#search-book-suggest .search-book-suggest-item");
+    if (!$items.length) return;
+    if (index < 0) index = 0;
+    if (index >= $items.length) index = $items.length - 1;
+    searchBookSuggestIndex = index;
+    $items.removeClass("is-active");
+    var $item = $items.eq(index).addClass("is-active");
+    $("#search").attr("aria-activedescendant", $item.attr("id"));
+}
+
+function openBookFromSearch(bookName) {
+    if (!bookName) return;
+    hideBookSuggest();
+    $("#search").val("");
+    setSearchBarOpen(false);
+    doUserInteractions(bookName, 0, 1);
 }
 
 function searchMarkResultForHistory(event) {
@@ -863,9 +1039,43 @@ $(function() {
         e.preventDefault();
         $("#search-form").trigger("submit");
     });
+    $("#search").on("input", function () {
+        renderBookSuggest($(this).val());
+    }).on("mousedown", function () {
+        resumeBookSuggest();
+    }).on("keydown", function (e) {
+        var $items = $("#search-book-suggest .search-book-suggest-item");
+        var listOpen = $items.length && !$("#search-book-suggest").is("[hidden]");
+        if (!listOpen) return;
+        if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setActiveBookSuggest(searchBookSuggestIndex + 1);
+        } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            setActiveBookSuggest(searchBookSuggestIndex < 0 ? $items.length - 1 : searchBookSuggestIndex - 1);
+        } else if (e.key === "Enter") {
+            if (searchBookSuggestIndex >= 0) {
+                e.preventDefault();
+                openBookFromSearch($items.eq(searchBookSuggestIndex).attr("data-book"));
+            }
+        } else if (e.key === "Escape") {
+            e.preventDefault();
+            e.stopPropagation();
+            hideBookSuggest();
+        }
+    });
+    $(document).on("mousedown", ".search-book-suggest-item", function (e) {
+        e.preventDefault();
+        openBookFromSearch($(this).attr("data-book"));
+    });
+    $(document).on("mousedown", ".search-book-suggest-note", function (e) {
+        e.preventDefault();
+        pauseBookSuggest();
+    });
     $(document).on("mousedown", function (e) {
-        if (!$("#search-toolbar").hasClass("is-open")) return;
         if ($(e.target).closest("#search-toolbar").length) return;
+        hideBookSuggest();
+        if (!$("#search-toolbar").hasClass("is-open")) return;
         if ($.trim($("#search").val() || "")) return;
         setSearchBarOpen(false);
     });

@@ -529,6 +529,73 @@ bibles a[data-tip]:focus-visible::before {
 }
 .search-action:hover { color: var(--brass); }
 
+#search-toolbar.has-book-suggest {
+  overflow: visible;
+  position: relative;
+  z-index: 30;
+}
+.search-book-suggest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 31;
+  max-height: 16rem;
+  overflow: auto;
+  background: var(--paper-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-md);
+}
+.search-book-suggest[hidden] { display: none !important; }
+.search-book-suggest-head {
+  padding: .5rem .85rem .3rem;
+  font-family: var(--ui);
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  letter-spacing: .03em;
+  color: var(--ink-faint);
+}
+.search-book-suggest-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--line);
+  padding: .6rem .85rem;
+  font-family: var(--serif);
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+}
+.search-book-suggest-item:hover,
+.search-book-suggest-item.is-active {
+  background: var(--paper-sunk);
+  color: var(--brass);
+}
+.search-book-suggest-note {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--line);
+  padding: .55rem .85rem .65rem;
+  font-family: var(--ui);
+  font-size: var(--fs-ui-sm);
+  font-weight: 500;
+  font-style: italic;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.search-book-suggest-note:hover,
+.search-book-suggest-note:focus-visible {
+  color: var(--navy);
+  background: var(--paper-sunk);
+}
+
 /* Keep legacy class hooks for Topics / AI chip sizing */
 .ai-toolbar,
 .topics-toolbar {
