@@ -24,6 +24,35 @@
           }
         ]
       },
+      "Promises of Healing": {
+        "description": "What Christ bore for our healing and forgiveness",
+        "verses": [
+          {
+            "ref": "Isaiah 53:5",
+            "note": "Wounded for our transgressions; with his stripes we are healed"
+          },
+          {
+            "ref": "1 Peter 2:24",
+            "note": "By whose stripes ye were healed"
+          },
+          {
+            "ref": "Isaiah 53:4-6",
+            "note": "He hath borne our griefs and carried our sorrows"
+          },
+          {
+            "ref": "Exodus 15:26",
+            "note": "I am the LORD that healeth thee"
+          },
+          {
+            "ref": "Psalms 147:3",
+            "note": "He healeth the broken in heart, and bindeth up their wounds"
+          },
+          {
+            "ref": "Malachi 4:2",
+            "note": "The Sun of righteousness with healing in his wings"
+          }
+        ]
+      },
       "Strength in Sickness": {
         "description": "God's help when body is weak",
         "verses": [

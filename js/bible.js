@@ -1,4 +1,6 @@
 var pendingBibleRestore = null;
+/** Set while opening a ?view= link so book/chapter handlers don't reset verse to 1. */
+var pendingSharedView = null;
 
 function getCurrentReadingPlace() {
     var book = $("#books").val();
@@ -141,16 +143,183 @@ function getArrHighlighted() {
     return JSON.stringify(arr);
 }
 
-function updateURI(chapter, verse) {
+function buildViewQuery(book, chapterIndex, verse) {
+    var chap = parseInt(chapterIndex, 10);
+    var v = parseInt(verse, 10);
+    if (!Number.isFinite(chap) || chap < 0) chap = 0;
+    if (!Number.isFinite(v) || v < 1) v = 1;
+    return {
+        v: 2,
+        book: book,
+        chapter: String(chap + 1),
+        verse: String(v)
+    };
+}
+
+function buildBibleViewUrl(book, chapterIndex, verse, { origin } = {}) {
+    var base = origin || (window.location.origin + window.location.pathname);
+    var view = encodeURIComponent(JSON.stringify(buildViewQuery(book, chapterIndex, verse)));
+    return base + "?view=" + view + "&highlighted=%5B%5D";
+}
+
+/** Map ?view= JSON to indices for doUserInteractions (0-based chapter, 1-based verse). */
+function getBookChapterCount(bookName) {
+    if (!window.bible || !window.bible.books || !bookName) return 0;
+    for (var i = 0; i < window.bible.books.length; i++) {
+        if (window.bible.books[i].name === bookName) return window.bible.books[i].chapters.length;
+    }
+    return 0;
+}
+
+function viewParamsToIndices(obj) {
+    var c = parseInt(obj && obj.chapter, 10);
+    var v = parseInt(obj && obj.verse, 10);
+    if (!Number.isFinite(c)) c = 1;
+    if (!Number.isFinite(v) || v < 1) v = 1;
+    if (obj && obj.v === 2) {
+        return { chapterIndex: Math.max(0, c - 1), verse: v };
+    }
+    // Legacy URLs from this app stored 0-based chapter index (0 = first chapter).
+    var bookCount = getBookChapterCount(obj && obj.book);
+    if (bookCount && c === bookCount) {
+        // Human chapter N where N equals book length — only valid as 1-based (e.g. Matthew 28).
+        return { chapterIndex: c - 1, verse: v };
+    }
+    return { chapterIndex: Math.max(0, c), verse: v };
+}
+
+function openViewParams(obj, options) {
+    if (!obj || !obj.book) return;
+    var indices = viewParamsToIndices(obj);
+    doUserInteractions(obj.book, indices.chapterIndex, indices.verse, options);
+}
+
+function applyVerseHighlights(verseNums) {
+    (verseNums || []).forEach(function (n) {
+        var verseNum = parseInt(n, 10);
+        if (!verseNum) return;
+        $("verses a[data-ref='" + verseNum + "']").addClass("highlighted");
+    });
+    if (typeof window.refreshHighlightNav === "function") {
+        window.refreshHighlightNav();
+    }
+}
+
+function openSharedViewFromUrl() {
+    try {
+        if (window.location.href.indexOf("view=") === -1) return;
+        var viewObj = JSON.parse($.url("?view"));
+        var highlighted = [];
+        if (window.location.href.indexOf("highlighted=") !== -1) {
+            try {
+                highlighted = JSON.parse($.url("?highlighted")) || [];
+            } catch (e) { /* ignore */ }
+        }
+        var indices = viewParamsToIndices(viewObj);
+        pendingSharedView = {
+            book: viewObj.book,
+            chapterIndex: indices.chapterIndex,
+            verse: indices.verse,
+            highlighted: highlighted
+        };
+        var loop = setInterval(function () {
+            if ($("#books option").length <= 1) return;
+            clearInterval(loop);
+            openViewParams(viewObj, { highlighted: highlighted });
+        }, 200);
+    } catch (err) { /* ignore */ }
+}
+
+function clearPendingSharedView() {
+    pendingSharedView = null;
+}
+
+function bookMatchesPendingSharedView(bookLabel) {
+    if (!pendingSharedView || !bookLabel) return false;
+    if (bookLabel === pendingSharedView.book) return true;
+    return String($("#books").val() || "") === String(pendingSharedView.book);
+}
+
+function doUserInteractions(bookName, chapterIndex, verseRef, options) {
+    options = options || {};
+    var chapIdx = parseInt(chapterIndex, 10);
+    var verseNum = parseInt(verseRef, 10);
+    if (!Number.isFinite(chapIdx) || chapIdx < 0) chapIdx = 0;
+    if (!Number.isFinite(verseNum) || verseNum < 1) verseNum = 1;
+
+    var $book = $("select#books");
+    var $opt = $book.find('option[value="' + bookName + '"]');
+    if (!$opt.length) {
+        $opt = $book.find("option").filter(function () {
+            return $(this).text() === bookName;
+        });
+    }
+    if ($opt.length) {
+        $book.val($opt.val());
+        $book.trigger("change");
+    }
+
+    var tries = 0;
+    var maxTries = 80;
+    var loop = setInterval(function () {
+        tries++;
+        var $chap = $("chapters a").eq(chapIdx);
+        if (!$chap.length) {
+            if (tries >= maxTries) clearInterval(loop);
+            return;
+        }
+        clearInterval(loop);
+
+        $("chapters .active").removeClass("active");
+        $chap.addClass("active");
+        showChapter($chap.text(), verseNum);
+
+        var vTries = 0;
+        var vLoop = setInterval(function () {
+            vTries++;
+            var $verse = $("verses a[data-ref='" + verseNum + "']");
+            if (!$verse.length) {
+                if (vTries >= maxTries) {
+                    clearInterval(vLoop);
+                    clearPendingSharedView();
+                }
+                return;
+            }
+            clearInterval(vLoop);
+
+            if (options.highlighted && options.highlighted.length) {
+                applyVerseHighlights(options.highlighted);
+            }
+
+            var chap0 = parseInt($chap.text(), 10) - 1;
+            if (chap0 >= 0) {
+                updateURI(chap0, verseNum);
+            }
+            scrollVerseBelowReadingTools($verse);
+            clearPendingSharedView();
+        }, 100);
+    }, 100);
+}
+
+function updateURI(chapterIndex, verse) {
     var book = $("#books").val();
-    document.title = `${book} ${chapter}:${verse}`;
-    window.history.pushState({}, "Sharing", "?view="+encodeURIComponent(`{"book":"${book}", "chapter":"${chapter}", "verse":"${verse}"}`)+"&highlighted="+encodeURIComponent(getArrHighlighted()));
+    var chap = parseInt(chapterIndex, 10);
+    var v = parseInt(verse, 10);
+    if (!Number.isFinite(chap) || chap < 0) chap = 0;
+    if (!Number.isFinite(v) || v < 1) v = 1;
+    document.title = `${book} ${chap + 1}:${v}`;
+    window.history.pushState(
+        {},
+        "Sharing",
+        "?view=" + encodeURIComponent(JSON.stringify(buildViewQuery(book, chap, v))) +
+            "&highlighted=" + encodeURIComponent(getArrHighlighted())
+    );
     //Facebook sharer (without needing to auth your app) does not share parameters or hashes
     //window.open(`https://www.facebook.com/sharer/sharer.php?u=${window.location.href}`)
 
 }
 
-function showChapter(override) {
+function showChapter(override, startVerse) {
     var chapter = typeof override!=="undefined"?override:event.target.innerText;
     chapter = parseInt(chapter)?parseInt(chapter):0;
     // console.log(event.target.innerText);
@@ -159,11 +328,14 @@ function showChapter(override) {
     if(chapter===0) return;
     // console.log("B");
     chapter--;
+
+    var initialVerse = parseInt(startVerse, 10);
+    if (!Number.isFinite(initialVerse) || initialVerse < 1) initialVerse = 1;
         
     var verses = book.chapters[chapter]; var html=""; 
     for(var i = 0; i<verses.length; i++) {
         var verse = verses[i];
-        html+=`<a href="javascript:void(0)" data-ref="${i+1}" onclick="$(this).toggleClass('highlighted'); /* persistTooltip(event);*/ updateURI(${chapter}, ${i+1}); setTimeout(function() { removeTooltip(${i+1}); }, 500);" data-toggle="tooltip" title="${book.name} ${chapter}:${i+1}">${verse} </a>`; 
+        html+=`<a href="javascript:void(0)" data-ref="${i+1}" onclick="$(this).toggleClass('highlighted'); /* persistTooltip(event);*/ updateURI(${chapter}, ${i+1}); setTimeout(function() { removeTooltip(${i+1}); }, 500);" data-toggle="tooltip" title="${book.name} ${chapter + 1}:${i+1}">${verse} </a>`; 
     } 
 
     html=html+`<br><div id="info-btns" style="position:absolute; bottom:2.5px; right: 10.5px;"><span class='fa fa-bookmark' onclick='bookmarkOrShare();' style='cursor:pointer;'></span>&nbsp;&nbsp;&nbsp;&nbsp;<span class='fa fa-share' onclick='bookmarkOrShare();' style='cursor:pointer;'></span></div>`;
@@ -181,9 +353,11 @@ function showChapter(override) {
         }); 
     
         $("#slider").css("display","block");
-        slider(verses.length);
+        slider(verses.length, initialVerse);
 
-        updateURI(chapter, 1);
+        if (!pendingSharedView) {
+            updateURI(chapter, initialVerse);
+        }
 
         // Chapter study panel: BibleHub summary for this chapter (+ Shmoop / Quizlet)
         if (typeof showChapterStudy === "function") {
@@ -289,65 +463,8 @@ function togglePlayModes() {
 }
 
 $(function() {
-        try { 
-            if(window.location.href.indexOf("view=")) {
-                //var substr = window.location.href.substr(window.location.href.indexOf("view=")+7),
-                var jsonText = $.url("?view");
-                var obj = JSON.parse(jsonText);
-                //console.log(JSON.parse(jsonText));
-                var loop = setInterval(()=>{
-                    if($("#books option").length>1) {
-                        // debugger;
-                        doUserInteractions(obj.book, obj.chapter, obj.verse);
-                        clearInterval(loop);
-                    }
-                }, 200); // loop until books loaded, then the app can open the view verse
-            } // if
-        } catch (err) { }
-
-        try { 
-            if(window.location.href.indexOf("highlighted=")) {
-                //var substr = window.location.href.substr(window.location.href.indexOf("view=")+7),
-                var jsonText = $.url("?highlighted");
-                var arr = JSON.parse(jsonText);
-                //console.log(JSON.parse(jsonText));
-                var loop2 = setInterval(()=>{
-                    if($("verses a").length>0) {
-                        for(var i=0; i<arr.length; i++) {
-                            var verseNum = parseInt(arr[i], 10);
-                            if (!verseNum) continue;
-                            $("verses a[data-ref='" + verseNum + "']").addClass("highlighted");
-                        }
-                        if (typeof window.refreshHighlightNav === "function") {
-                            window.refreshHighlightNav();
-                        }
-                        clearInterval(loop2);
-                    }
-                }, 200); // loop until books loaded, then the app can open the view verse
-            } // if
-        } catch (err) { }
+        openSharedViewFromUrl();
 })
-
-function doUserInteractions(bookName, chapterIndex, verseIndex) {
-    verseIndex--; // computer indexing, not human indexing
-    // Select the book
-    var $book = $("select#books");
-    var index = $book.find(`option[value="${bookName}"]`)[0].index;
-    $book[0].selectedIndex = index;
-    $book.trigger("change");
-
-    setTimeout(()=> {
-        var $a = $("chapters a").eq(parseInt(chapterIndex));
-        $a.trigger("click");
-        showChapter($a);
-    }, 200);
-
-    setTimeout(()=> {
-        var $a = $("verses a").eq(parseInt(verseIndex));
-        $a.addClass("highlighted");
-        scrollToElement($a);
-    }, 400);
-}
 
 function search(event) {
     var results=[],
@@ -454,7 +571,7 @@ function getRandomVerse() {
     //var verse = chapter[getRandomIndex(chapter.length)];
     var bookName = book.name;
 
-    doUserInteractions(bookName, chapterIndex, verseIndex);
+    doUserInteractions(bookName, chapterIndex, verseIndex + 1);
 } // getRandomVerse
 
 function getNextBook() {
@@ -471,9 +588,32 @@ function getNextBook() {
         $firstChapter.click();
 } // getNextBook
 
-function scrollToElement($verse) {
+function scrollVerseBelowReadingTools($verse, margin) {
+    var el = $verse && $verse.length ? $verse[0] : null;
+    if (!el) return;
+    var gap = typeof margin === "number" ? margin : 12;
+
+    function align() {
+        var sticky = document.getElementById("reading-tools");
+        var targetTop = sticky ? sticky.getBoundingClientRect().bottom + gap : 80;
+        var delta = el.getBoundingClientRect().top - targetTop;
+        if (Math.abs(delta) < 2) return;
+        $("html,body").stop(true).animate({ scrollTop: $(window).scrollTop() + delta }, 280);
+    }
+
+    requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+            align();
+            // Sticky bar height can change once the verse slider docks in it.
+            setTimeout(align, 320);
+        });
+    });
+}
+
+function scrollToElement($verse, offset) {
+    var clearance = typeof offset === "number" ? offset : 50;
     $('html,body').animate({
-        scrollTop: $verse.offset().top-50
+        scrollTop: $verse.offset().top - clearance
     });
 }
 
@@ -481,13 +621,16 @@ function getRandomIndex(count) {
     return Math.floor(Math.random() * (count));
 }
 
-function slider(max) {
+function slider(max, startVerse) {
     var handle = $( "#custom-handle" );
     var $slider = $( "#slider" );
+    var initial = parseInt(startVerse, 10);
+    if (!Number.isFinite(initial) || initial < 1) initial = 1;
+    if (initial > max) initial = max;
     var sliderOpts = {
         min: 1,
         max: max + 1,
-        value: 1,
+        value: initial,
         slide: function( event, ui ) {
             handle.text( ui.value );
         },
@@ -501,18 +644,18 @@ function slider(max) {
 
     if ($slider.hasClass("ui-slider")) {
         $slider.slider("option", "max", max + 1);
-        $slider.slider("option", "value", 1);
-        handle.text(1);
+        $slider.slider("option", "value", initial);
+        handle.text(initial);
     } else {
         $slider.slider($.extend({}, sliderOpts, {
             create: function() {
-                handle.text(1);
+                handle.text(initial);
             }
         }));
     }
 
     if (typeof syncAudioVerseSlider === "function") {
-        syncAudioVerseSlider(max, 1);
+        syncAudioVerseSlider(max, initial);
     }
 }
 
@@ -541,7 +684,7 @@ function search2doUserInteraction() {
     var i = $(event.target).data("result-index"),
         result = results[i];
 
-    doUserInteractions(result.bookName, result.chapterIndex, result.verseIndex);
+    doUserInteractions(result.bookName, result.chapterIndex, result.verseIndex + 1);
 
     event.preventDefault();
     event.stopPropagation();
@@ -557,14 +700,65 @@ function goToLastSearchClicked(event) {
         scrollToElement($lastClickedSearch);
 }
 
+function getAiBrowseBibleLinkContext() {
+    return (
+        "When linking to this Bible reader, use URLs like " +
+        "https://wengindustries.com/app/sp/Bible/?view={\"v\":2,\"book\":\"Matthew\",\"chapter\":\"14\",\"verse\":\"22\"}&highlighted=[22,23,24,25,26,27,28,29,30,31,32,33]# " +
+        "where view is JSON with v:2, book (full name), chapter (human chapter number), verse (starting verse to scroll to), and highlighted is a JSON array of 1-based verse numbers to highlight in that chapter. " +
+        "Always set verse to the first verse the reader should scroll to (usually the first highlighted verse). URL-encode the view and highlighted query values."
+    );
+}
+
+function buildAiBrowseReferenceUrl(reference) {
+    var context =
+        getAiBrowseBibleLinkContext() +
+        " Correct and standardize this Bible reference (fix spelling, book names, and formatting). Show the cleaned reference, confirm the passage, and rewrite a ready-to-open link to our Bible reader using the exact v:2 URL format above (human chapter and verse numbers, full book name, highlighted array for the full passage range). Do not use 0-based chapter indexes. Do not omit the highlighted array when the passage spans multiple verses.";
+    var query = reference + "\n\n" + context;
+    return "https://chatgpt.com/?q=" + encodeURIComponent(query);
+}
+
+function buildAiBrowseQuestionUrl(question) {
+    var context =
+        getAiBrowseBibleLinkContext() +
+        " Answer this Bible question or help me find the passage described. List the most relevant passage(s) with brief context, and provide a ready-to-open link to our Bible reader for each reference.";
+    var query = question + "\n\n" + context;
+    return "https://chatgpt.com/?q=" + encodeURIComponent(query);
+}
+
+function getActiveAiBrowseInput() {
+    return $("#ai-browse-panel-question").hasClass("hidden")
+        ? $("#ai-browse-reference-input")
+        : $("#ai-browse-question-input");
+}
+
+function focusAiBrowseInput(select) {
+    setTimeout(function () {
+        var $input = getActiveAiBrowseInput();
+        $input.trigger("focus");
+        if (select) $input.select();
+    }, 30);
+}
+
+function setAiBrowseTab(tab) {
+    var isReference = tab !== "question";
+    var $referenceTab = $("#ai-browse-tab-reference");
+    var $questionTab = $("#ai-browse-tab-question");
+    var $referencePanel = $("#ai-browse-panel-reference");
+    var $questionPanel = $("#ai-browse-panel-question");
+
+    $referenceTab.toggleClass("is-active", isReference).attr({ "aria-selected": isReference, tabindex: isReference ? 0 : -1 });
+    $questionTab.toggleClass("is-active", !isReference).attr({ "aria-selected": !isReference, tabindex: isReference ? -1 : 0 });
+    $referencePanel.toggleClass("hidden", !isReference).prop("hidden", !isReference);
+    $questionPanel.toggleClass("hidden", isReference).prop("hidden", isReference);
+}
+
 function openAiBrowseModal() {
     var $modal = $("#ai-browse-modal");
     if (!$modal.length) return;
+    setAiBrowseTab("reference");
     $modal.removeClass("hidden").removeAttr("hidden");
     $("#ai-browse-btn").addClass("is-open").attr("aria-expanded", "true");
-    setTimeout(function () {
-        $("#ai-browse-input").trigger("focus").select();
-    }, 30);
+    focusAiBrowseInput(true);
 }
 
 function closeAiBrowseModal() {
@@ -574,27 +768,33 @@ function closeAiBrowseModal() {
     $("#ai-browse-btn").removeClass("is-open").attr("aria-expanded", "false");
 }
 
-function buildAiBrowseChatGptUrl(passage) {
-    var context =
-        "When linking to this Bible reader, use URLs like " +
-        "https://wengindustries.com/app/sp/Bible/?view={\"book\":\"1 Corinthians\", \"chapter\":\"15\", \"verse\":\"1\"}&highlighted=[]# " +
-        "where view is JSON with book (full name), chapter, and verse (start verse), and highlighted is a JSON array of verse numbers. " +
-        "URL-encode the view and highlighted query values. Help me open or discuss this passage and provide a ready link.";
-    var query = passage + "\n\n" + context;
-    return "https://chatgpt.com/?q=" + encodeURIComponent(query);
-}
-
-function submitAiBrowse(event) {
+function submitAiBrowseReference(event) {
     if (event) {
         event.preventDefault();
         event.stopPropagation();
     }
-    var passage = $.trim($("#ai-browse-input").val() || "");
-    if (!passage) {
-        $("#ai-browse-input").trigger("focus");
+    var reference = $.trim($("#ai-browse-reference-input").val() || "");
+    if (!reference) {
+        $("#ai-browse-reference-input").trigger("focus");
         return false;
     }
-    var url = buildAiBrowseChatGptUrl(passage);
+    var url = buildAiBrowseReferenceUrl(reference);
+    closeAiBrowseModal();
+    window.open(url, "_blank", "noopener,noreferrer");
+    return false;
+}
+
+function submitAiBrowseQuestion(event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    var question = $.trim($("#ai-browse-question-input").val() || "");
+    if (!question) {
+        $("#ai-browse-question-input").trigger("focus");
+        return false;
+    }
+    var url = buildAiBrowseQuestionUrl(question);
     closeAiBrowseModal();
     window.open(url, "_blank", "noopener,noreferrer");
     return false;
@@ -635,6 +835,8 @@ $(function() {
             pendingBibleRestore = null;
             if (restore && restore.book === bookOption) {
                 applyReadingPlace(restore);
+            } else if (pendingSharedView && bookMatchesPendingSharedView(bookOption)) {
+                // Shared ?view= link — doUserInteractions opens the target chapter/verse.
             } else {
                 var $firstChapter = $("chapters a").first();
                 $("chapters .active").removeClass("active");
@@ -683,7 +885,18 @@ $(function() {
         e.preventDefault();
         openAiBrowseModal();
     });
-    $("#ai-browse-form").on("submit", submitAiBrowse);
+    $("#ai-browse-tab-reference").on("click", function (e) {
+        e.preventDefault();
+        setAiBrowseTab("reference");
+        focusAiBrowseInput(false);
+    });
+    $("#ai-browse-tab-question").on("click", function (e) {
+        e.preventDefault();
+        setAiBrowseTab("question");
+        focusAiBrowseInput(false);
+    });
+    $("#ai-browse-reference-form").on("submit", submitAiBrowseReference);
+    $("#ai-browse-question-form").on("submit", submitAiBrowseQuestion);
     $(document).on("click", "[data-ai-dismiss]", function (e) {
         e.preventDefault();
         closeAiBrowseModal();

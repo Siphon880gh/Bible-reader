@@ -457,6 +457,23 @@
       "aliases": []
     },
     {
+      "id": "spiritual_protection",
+      "title": "Spiritual Protection",
+      "description": "God's covering, the armor of God, and angelic protection when facing fear, night terrors, or spiritual attack",
+      "source": "life",
+      "file": "life-topics/spiritual_protection.json",
+      "openbible": "spiritual_protection",
+      "aliases": [
+        "sleep paralysis",
+        "nightmares",
+        "armor of god",
+        "angels",
+        "protection",
+        "refuge",
+        "shelter"
+      ]
+    },
+    {
       "id": "spiritual_warfare",
       "title": "Spiritual Warfare",
       "description": "The believer's battle against Satan and spiritual forces of evil",

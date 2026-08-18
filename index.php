@@ -311,18 +311,42 @@ function asset_url($path) {
             <div class="ai-browse-backdrop" data-ai-dismiss="1"></div>
             <div class="ai-browse-card">
                 <div class="ai-browse-head" id="ai-browse-heading">AI Browse</div>
-                <p class="ai-browse-hint">Tell me your passage or verse. Format is flexible — e.g. <em>1 Corinthians 15:1-4</em>. AI will construct a link back to our Bible app reader. We don’t have direct AI here in order to limit costs.</p>
-                <form id="ai-browse-form">
-                    <label class="note-field">
-                        <span class="note-field-lbl">Passage</span>
-                        <input type="text" id="ai-browse-input" placeholder="e.g. 1 Corinthians 15:1-4" maxlength="200" autocomplete="off" required />
-                    </label>
-                    <div class="note-editor-actions">
-                        <span class="note-editor-spacer"></span>
-                        <button type="button" class="note-btn note-btn-ghost" data-ai-dismiss="1">Cancel</button>
-                        <button type="submit" class="note-btn note-btn-primary">Open in ChatGPT</button>
-                    </div>
-                </form>
+                <p class="ai-browse-intro">Use ChatGPT to fix a reference, find a passage, or answer a Bible question — with links back to this reader. We don’t run AI here in order to limit costs.</p>
+
+                <div class="ai-browse-tabs" role="tablist" aria-label="AI Browse mode">
+                    <button type="button" class="ai-browse-tab is-active" id="ai-browse-tab-reference" role="tab" aria-selected="true" aria-controls="ai-browse-panel-reference">By reference number</button>
+                    <button type="button" class="ai-browse-tab" id="ai-browse-tab-question" role="tab" aria-selected="false" aria-controls="ai-browse-panel-question" tabindex="-1">Search by question(s)</button>
+                </div>
+
+                <div id="ai-browse-panel-reference" class="ai-browse-panel" role="tabpanel" aria-labelledby="ai-browse-tab-reference">
+                    <p class="ai-browse-hint">Type a book/chapter/verse reference — typos and loose formatting are fine. AI will rewrite it in standard form and give you a link to open it here — e.g. <em>1 Corinthins 15 1-4</em>.</p>
+                    <form id="ai-browse-reference-form">
+                        <label class="note-field">
+                            <span class="note-field-lbl">Reference</span>
+                            <input type="text" id="ai-browse-reference-input" placeholder="e.g. 1 Corinthins 15 1-4" maxlength="200" autocomplete="off" required />
+                        </label>
+                        <div class="note-editor-actions">
+                            <span class="note-editor-spacer"></span>
+                            <button type="button" class="note-btn note-btn-ghost" data-ai-dismiss="1">Cancel</button>
+                            <button type="submit" class="note-btn note-btn-primary">Open in ChatGPT</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="ai-browse-panel-question" class="ai-browse-panel hidden" role="tabpanel" aria-labelledby="ai-browse-tab-question" hidden>
+                    <p class="ai-browse-hint">Ask a Bible question or describe a passage you’re looking for — a story, phrase, or topic. AI will find relevant references with links to open them here — e.g. <em>Where does the Bible mention the Trinity?</em> or <em>where Jesus walks on water</em>.</p>
+                    <form id="ai-browse-question-form">
+                        <label class="note-field">
+                            <span class="note-field-lbl">Question or description</span>
+                            <textarea id="ai-browse-question-input" rows="4" placeholder="e.g. Where does the Bible mention the Trinity? or the sermon on the mount" maxlength="500" autocomplete="off" required></textarea>
+                        </label>
+                        <div class="note-editor-actions">
+                            <span class="note-editor-spacer"></span>
+                            <button type="button" class="note-btn note-btn-ghost" data-ai-dismiss="1">Cancel</button>
+                            <button type="submit" class="note-btn note-btn-primary">Open in ChatGPT</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
 

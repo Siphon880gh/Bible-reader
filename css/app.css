@@ -985,7 +985,7 @@ bibles a[data-tip]:focus-visible::before {
 }
 .ai-browse-card {
   position: relative;
-  width: min(26rem, calc(100vw - 2rem));
+  width: min(32rem, calc(100vw - 2rem));
   background: var(--paper-2);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-md);
@@ -1002,6 +1002,45 @@ bibles a[data-tip]:focus-visible::before {
   color: var(--brass);
   margin-bottom: .65rem;
 }
+.ai-browse-intro {
+  font-family: var(--serif);
+  font-size: var(--fs-body);
+  color: var(--ink);
+  line-height: 1.45;
+  margin: 0 0 .85rem;
+}
+.ai-browse-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: .85rem;
+}
+.ai-browse-tab {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--ui);
+  font-size: var(--fs-ui-sm);
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--ink-faint);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  padding: .55rem .7rem;
+  cursor: pointer;
+  transition: color .15s, background .15s, border-color .15s;
+}
+.ai-browse-tab:hover {
+  color: var(--ink);
+  border-color: var(--brass-soft);
+}
+.ai-browse-tab.is-active {
+  color: var(--navy);
+  background: var(--paper-sunk);
+  border-color: var(--brass);
+}
+.ai-browse-panel.hidden,
+.ai-browse-panel[hidden] { display: none !important; }
 .ai-browse-hint {
   font-family: var(--serif);
   font-size: var(--fs-body);

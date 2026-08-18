@@ -971,10 +971,12 @@
   };
 
   var _showChapter = window.showChapter;
-  window.showChapter = function (override) {
-    if (typeof _showChapter === "function") _showChapter(override);
+  window.showChapter = function (override, startVerse) {
+    if (typeof _showChapter === "function") _showChapter(override, startVerse);
     setTimeout(function () {
-      restoreChapterHighlights();
+      if (!window.pendingSharedView) {
+        restoreChapterHighlights();
+      }
       refreshVerseNoteMarkers();
       refreshChapterBadges();
       refreshHighlightNav();
@@ -982,9 +984,9 @@
   };
 
   var _doUserInteractions = window.doUserInteractions;
-  window.doUserInteractions = function (bookName, chapterIndex, verseIndex) {
+  window.doUserInteractions = function (bookName, chapterIndex, verseIndex, options) {
     if (typeof _doUserInteractions === "function") {
-      _doUserInteractions(bookName, chapterIndex, verseIndex);
+      _doUserInteractions(bookName, chapterIndex, verseIndex, options);
     }
     setTimeout(refreshNotesUI, 500);
   };
