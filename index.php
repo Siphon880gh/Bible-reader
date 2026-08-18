@@ -44,10 +44,6 @@ function asset_url($path) {
                         <span class="fa fa-map-signs" aria-hidden="true"></span>
                         <span class="tour-btn-label">Tour</span>
                     </button>
-                    <bibles>
-                        <a href="#" data-src="Bible/json/en_bbe.json" data-copyright="" data-restriction="" data-tip="Bible in Basic English" aria-label="Bible in Basic English" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible()" class="active">BE</a>
-                        <a href="#" data-src="Bible/json/en_kjv.json" data-copyright="" data-restriction="" data-tip="King James Version" aria-label="King James Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible()">KJV</a>
-                    </bibles>
                 </div>
             </header>
 
@@ -113,8 +109,8 @@ function asset_url($path) {
                 <div class="chapter-head">
                     <span class="chapter-label">Chapters</span>
                     <div class="chapter-steppers">
-                        <a href="#" class="chapter-step" data-rapid-display-default="inline-flex" data-rapid-display='$("chapters").text().length' onclick='var $prev=$("chapters .active").prev(); showChapter($prev.text()); $prev.click(); return false;' title="Previous chapter">&lsaquo;</a>
-                        <a href="#" class="chapter-step" data-rapid-display-default="inline-flex" data-rapid-display='$("chapters").text().length' onclick='var $next=$("chapters .active").next(); showChapter($next.text()); $next.click(); return false;' title="Next chapter">&rsaquo;</a>
+                        <a href="#" class="chapter-step" data-rapid-display-default="inline-flex" data-rapid-display='$("chapters").text().length' onclick='var $prev=$("chapters .active").prev(); if($prev.length) selectChapterFromNav($prev.text(), $prev); return false;' title="Previous chapter">&lsaquo;</a>
+                        <a href="#" class="chapter-step" data-rapid-display-default="inline-flex" data-rapid-display='$("chapters").text().length' onclick='var $next=$("chapters .active").next(); if($next.length) selectChapterFromNav($next.text(), $next); return false;' title="Next chapter">&rsaquo;</a>
                     </div>
                 </div>
                 <chapters></chapters>
@@ -189,6 +185,12 @@ function asset_url($path) {
             </template>
 
         </div><!-- container -->
+
+        <!-- Version switcher (bottom-right) -->
+        <bibles>
+            <a href="#" data-src="Bible/json/en_bbe.json" data-copyright="" data-restriction="" data-tip="Bible in Basic English" aria-label="Bible in Basic English" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;" class="active">BE</a>
+            <a href="#" data-src="Bible/json/en_kjv.json" data-copyright="" data-restriction="" data-tip="King James Version" aria-label="King James Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">KJV</a>
+        </bibles>
 
         <!-- ============ Sticky audio player ============ -->
         <div id="audio-dock">

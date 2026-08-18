@@ -1,3 +1,56 @@
+var pendingBibleRestore = null;
+
+function getCurrentReadingPlace() {
+    var book = $("#books").val();
+    if (!book || book === "blank" || book === "Choose book") return null;
+    var chapter = parseInt($("chapters a.active").text(), 10) || 0;
+    if (!chapter) return null;
+
+    var verse = 1;
+    var $verses = $("verses a[data-ref]");
+    if ($verses.length) {
+        var sticky = document.getElementById("reading-tools");
+        var cutoff = 80;
+        if (sticky) {
+            var stickyRect = sticky.getBoundingClientRect();
+            if (stickyRect.height) cutoff = stickyRect.bottom + 8;
+        }
+        var found = 0;
+        $verses.each(function () {
+            var ref = parseInt(this.getAttribute("data-ref"), 10);
+            if (!ref) return;
+            if (this.getBoundingClientRect().top <= cutoff + 24) found = ref;
+        });
+        verse = found || parseInt($verses.first().attr("data-ref"), 10) || 1;
+    }
+    return { book: book, chapter: chapter, verse: verse };
+}
+
+function applyReadingPlace(place) {
+    if (!place) return false;
+    var chapterNum = parseInt(place.chapter, 10) || 1;
+    var verseNum = parseInt(place.verse, 10) || 1;
+    var $chap = $("chapters a").eq(chapterNum - 1);
+    if (!$chap.length) $chap = $("chapters a").last();
+    if (!$chap.length) return false;
+    $("chapters .active").removeClass("active");
+    $chap.addClass("active");
+    showChapter($chap.text());
+    var $verse = $("verses a[data-ref='" + verseNum + "']");
+    if (!$verse.length) $verse = $("verses a").last();
+    if ($verse.length) {
+        var ref = parseInt($verse.attr("data-ref"), 10) || 1;
+        if ($("#slider").hasClass("ui-slider")) {
+            $("#slider").slider("option", "value", ref);
+            $("#custom-handle").text(ref);
+        }
+        var chap0 = parseInt($chap.text(), 10) - 1;
+        if (chap0 >= 0) updateURI(chap0, ref);
+        scrollToElement($verse);
+    }
+    return true;
+}
+
 function initBible(src) {
     $("chapters").html("");
     $("verses").html("");
@@ -7,6 +60,13 @@ function initBible(src) {
         var templatejs = Handlebars.compile(source);
         var html = templatejs(context);
         $("#books").html(html);
+        var restore = pendingBibleRestore;
+        if (restore && restore.book) {
+            var $opt = $("#books option").filter(function () {
+                return this.value === restore.book;
+            });
+            if ($opt.length) $("#books").val(restore.book);
+        }
         $("#books").trigger("change");
     });
 
@@ -18,7 +78,17 @@ function initBible(src) {
 }
 
 function selectBible(override) {
-    var $this = typeof override!=="undefined"?override:$(event.target); 
+    var $this = typeof override!=="undefined"?override:$(event.target);
+
+    if (typeof event !== "undefined" && event && event.preventDefault) {
+        event.preventDefault();
+    }
+
+    if ($this.hasClass("active") && window.bible && window.bible.books) {
+        return;
+    }
+
+    pendingBibleRestore = getCurrentReadingPlace();
 
     // Highlight selected Bible
     $("bibles .active").removeClass("active");
@@ -38,9 +108,25 @@ function selectBible(override) {
 function listChapters(chaptersCounted) {
     var html="";
     for(var i = 0; i<chaptersCounted; i++) {
-        html+=`<a href="#" onclick="$('chapters .active').removeClass('active'); $(this).addClass('active');showChapter($(this).text());">${i+1}</a>`;
+        html+=`<a href="#" onclick="selectChapterFromNav($(this).text(), $(this)); return false;">${i+1}</a>`;
     }
     $("chapters").html(html);
+}
+
+function selectChapterFromNav(chapterText, $link) {
+    chapterText = String(chapterText);
+    var $active = $("chapters a.active");
+    if ($active.length && $active.text() === chapterText) {
+        scrollToElement($("verses"));
+        return;
+    }
+    $("chapters .active").removeClass("active");
+    if ($link && $link.length) {
+        $link.addClass("active");
+    } else {
+        $("chapters a").filter(function () { return $(this).text() === chapterText; }).first().addClass("active");
+    }
+    showChapter(chapterText);
 }
 
 function bookmarkOrShare() {
@@ -160,10 +246,7 @@ function updateNextReadingNav() {
 function goNextChapter() {
     var $next = $("chapters a.active").next("a");
     if (!$next.length) return;
-    $("chapters a.active").removeClass("active");
-    $next.addClass("active");
-    showChapter($next.text());
-    scrollToElement($("verses"));
+    selectChapterFromNav($next.text(), $next);
 }
 
 function goNextBookFromReading() {
@@ -400,10 +483,11 @@ function getRandomIndex(count) {
 
 function slider(max) {
     var handle = $( "#custom-handle" );
-    $( "#slider" ).slider({
-        create: function() {
-            handle.text( "Verse" );
-        },
+    var $slider = $( "#slider" );
+    var sliderOpts = {
+        min: 1,
+        max: max + 1,
+        value: 1,
         slide: function( event, ui ) {
             handle.text( ui.value );
         },
@@ -412,11 +496,20 @@ function slider(max) {
                 $a = $("verses a").eq(verse-1);
             $a.addClass("highlighted");
             scrollToElement($a);
-            // debugger;
-        },
-        min: 1,
-        max: max+1
-    });
+        }
+    };
+
+    if ($slider.hasClass("ui-slider")) {
+        $slider.slider("option", "max", max + 1);
+        $slider.slider("option", "value", 1);
+        handle.text(1);
+    } else {
+        $slider.slider($.extend({}, sliderOpts, {
+            create: function() {
+                handle.text(1);
+            }
+        }));
+    }
 
     if (typeof syncAudioVerseSlider === "function") {
         syncAudioVerseSlider(max, 1);
@@ -536,20 +629,24 @@ $(function() {
         // Load synopsis
         showSynopsis();
 
-        // Open chapter 1, verse 1
+        // Open chapter 1, verse 1 — or the same place after a version switch
         if (chaptersCounted > 0) {
-            var $firstChapter = $("chapters a").first();
-            $("chapters .active").removeClass("active");
-            $firstChapter.addClass("active");
-            showChapter($firstChapter.text());
-            var $verse1 = $("verses a[data-ref='1']");
-            if ($verse1.length) {
+            var restore = pendingBibleRestore;
+            pendingBibleRestore = null;
+            if (restore && restore.book === bookOption) {
+                applyReadingPlace(restore);
+            } else {
+                var $firstChapter = $("chapters a").first();
+                $("chapters .active").removeClass("active");
+                $firstChapter.addClass("active");
+                showChapter($firstChapter.text());
                 if ($("#slider").hasClass("ui-slider")) {
                     $("#slider").slider("option", "value", 1);
                     $("#custom-handle").text(1);
                 }
-                scrollToElement($verse1);
             }
+        } else {
+            pendingBibleRestore = null;
         }
     });
 
