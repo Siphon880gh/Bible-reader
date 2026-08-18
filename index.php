@@ -79,8 +79,6 @@ function asset_url($path) {
                         <span class="icon-expand-panel-inner search-panel-inner">
                             <form id="search-form"><input type="text" id="search" placeholder="Search the whole Bible" autocomplete="off" /></form>
                             <button type="button" class="search-action fa fa-arrow-circle-right" id="search-go" title="Search" aria-label="Run search"></button>
-                            <span class="separator" aria-hidden="true">|</span>
-                            <button type="button" class="search-action fa fa-history" id="search-history" title="Jump back to your last opened search result" aria-label="Last search result"></button>
                         </span>
                     </span>
                 </span>

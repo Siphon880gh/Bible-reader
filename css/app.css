@@ -528,10 +528,6 @@ bibles a[data-tip]:focus-visible::before {
   line-height: 1;
 }
 .search-action:hover { color: var(--brass); }
-#search-toolbar .separator {
-  color: var(--line-strong);
-  user-select: none;
-}
 
 /* Keep legacy class hooks for Topics / AI chip sizing */
 .ai-toolbar,

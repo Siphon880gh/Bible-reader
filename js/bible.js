@@ -699,15 +699,6 @@ function search2doUserInteraction() {
     return false;
 }
 
-function goToLastSearchClicked(event) {
-    $el = $(event.target);
-    $books = $("#books");
-
-    $lastClickedSearch = $("#results .verse .active").first();
-    if($lastClickedSearch.length>0)
-        scrollToElement($lastClickedSearch);
-}
-
 function getAiBrowseBibleLinkContext() {
     return (
         "When linking to this Bible reader, use URLs like " +
@@ -871,9 +862,6 @@ $(function() {
     $("#search-go").on("click", function (e) {
         e.preventDefault();
         $("#search-form").trigger("submit");
-    });
-    $("#search-history").on("click", function (e) {
-        goToLastSearchClicked(e);
     });
     $(document).on("mousedown", function (e) {
         if (!$("#search-toolbar").hasClass("is-open")) return;
