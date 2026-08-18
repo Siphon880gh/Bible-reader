@@ -417,10 +417,17 @@ function updateNextReadingNav() {
     clearNextReadingNav();
 }
 
+function scrollToFirstVerse() {
+    var $verse = $("verses a[data-ref='1']");
+    if (!$verse.length) $verse = $("verses a").first();
+    if ($verse.length) scrollVerseBelowReadingTools($verse);
+}
+
 function goNextChapter() {
     var $next = $("chapters a.active").next("a");
     if (!$next.length) return;
     selectChapterFromNav($next.text(), $next);
+    scrollToFirstVerse();
 }
 
 function goNextBookFromReading() {
@@ -430,6 +437,7 @@ function goNextBookFromReading() {
     var optionCount = $books.find("option").length;
     if (selectedIndex + 1 >= optionCount) return;
     changeBook(selectedIndex + 1);
+    scrollToFirstVerse();
 }
 
 function persistTooltip() {
