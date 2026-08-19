@@ -187,8 +187,20 @@ function asset_url($path) {
 
         <!-- Version switcher (bottom-right) -->
         <bibles>
-            <a href="#" data-src="Bible/json/en_bbe.json" data-copyright="" data-restriction="" data-tip="Bible in Basic English" aria-label="Bible in Basic English" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;" class="active">BE</a>
-            <a href="#" data-src="Bible/json/en_kjv.json" data-copyright="" data-restriction="" data-tip="King James Version" aria-label="King James Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">KJV</a>
+            <span class="bible-version-row">
+                <a href="#" data-src="Bible/json/en_esv.meta.json" data-live="esv" data-copyright="" data-restriction="" data-tip="English Standard Version" aria-label="English Standard Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;" class="active">ESV</a>
+                <button type="button" id="esv-copyright-btn" class="esv-copyright-btn" title="ESV copyright" aria-label="ESV copyright notice" aria-haspopup="dialog" aria-controls="esv-copyright-modal" aria-expanded="false">
+                    <span class="fa fa-copyright" aria-hidden="true"></span>
+                </button>
+            </span>
+            <span class="bible-version-row">
+                <a href="#" data-src="Bible/json/en_bbe.json" data-copyright="" data-restriction="" data-tip="Bible in Basic English" aria-label="Bible in Basic English" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">BE</a>
+                <span class="bible-copyright-icon" aria-hidden="true"><span class="fa fa-copyright"></span></span>
+            </span>
+            <span class="bible-version-row">
+                <a href="#" data-src="Bible/json/en_kjv.json" data-copyright="" data-restriction="" data-tip="King James Version" aria-label="King James Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">KJV</a>
+                <span class="bible-copyright-icon" aria-hidden="true"><span class="fa fa-copyright"></span></span>
+            </span>
         </bibles>
 
         <!-- ============ Sticky audio player ============ -->
@@ -427,6 +439,22 @@ function asset_url($path) {
                 <div class="note-editor-actions">
                     <span class="note-editor-spacer"></span>
                     <button type="button" class="note-btn note-btn-ghost" data-verse-action-dismiss="1">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="esv-copyright-modal" class="esv-copyright-modal hidden" role="dialog" aria-modal="true" aria-labelledby="esv-copyright-heading" hidden>
+            <div class="esv-copyright-backdrop" data-esv-copyright-dismiss="1"></div>
+            <div class="esv-copyright-card">
+                <div class="esv-copyright-head" id="esv-copyright-heading">English Standard Version</div>
+                <div class="esv-copyright-body" id="esv-copyright-notice">
+                    <p>Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved. The ESV text may not be quoted in any publication made available to the public by a Creative Commons license. The ESV may not be translated into any other language.</p>
+                    <p>Users may not copy or download more than 500 verses of the ESV Bible or more than one half of any book of the ESV Bible.</p>
+                    <p><a href="https://www.esv.org/" target="_blank" rel="noopener noreferrer">www.esv.org</a></p>
+                </div>
+                <div class="note-editor-actions">
+                    <span class="note-editor-spacer"></span>
+                    <button type="button" class="note-btn note-btn-ghost" data-esv-copyright-dismiss="1">Close</button>
                 </div>
             </div>
         </div>

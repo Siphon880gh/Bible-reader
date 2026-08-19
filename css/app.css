@@ -221,6 +221,70 @@ bibles a:focus-visible {
 bibles a.active:focus-visible {
   box-shadow: var(--shadow-sm), inset 0 0 0 2px var(--brass-soft);
 }
+bibles .bible-version-row {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  border-radius: var(--r-sm);
+}
+bibles .bible-version-row a {
+  min-width: 2.6rem;
+  padding-right: .4rem;
+}
+bibles .bible-version-row:has(a.active) {
+  background: var(--navy);
+  box-shadow: var(--shadow-sm);
+}
+bibles .bible-version-row:has(a.active) a.active {
+  background: transparent;
+  box-shadow: none;
+}
+bibles .bible-version-row:has(a.active) .esv-copyright-btn,
+bibles .bible-version-row:has(a.active) .bible-copyright-icon {
+  color: #fff;
+}
+bibles .esv-copyright-btn,
+bibles .bible-copyright-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.85rem;
+  min-height: 2.35rem;
+  padding: 0 .35rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: .95rem;
+  line-height: 1;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+bibles .esv-copyright-btn {
+  cursor: pointer;
+}
+bibles .esv-copyright-btn:hover,
+bibles .esv-copyright-btn:focus-visible {
+  color: var(--navy);
+}
+bibles .bible-version-row:has(a.active) .esv-copyright-btn:hover,
+bibles .bible-version-row:has(a.active) .esv-copyright-btn:focus-visible {
+  color: #fff;
+}
+bibles .esv-copyright-btn:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--brass-soft);
+}
+bibles .bible-copyright-icon {
+  color: var(--ink-faint);
+  opacity: .4;
+  pointer-events: none;
+  user-select: none;
+  cursor: default;
+}
+bibles .bible-version-row:has(a.active) .bible-copyright-icon {
+  color: #fff;
+  opacity: .45;
+}
 bibles a[data-tip]::after,
 bibles a[data-tip]::before {
   content: none;
@@ -1933,6 +1997,78 @@ td.verse a:hover { color: var(--navy); }
   font-weight: 400;
   text-align: center;
   font-size: var(--fs-ui-sm);
+  max-width: 42rem;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.55;
+}
+#copyright p { margin: 0 0 .65rem; }
+#copyright p:last-child { margin-bottom: 0; }
+#copyright a {
+  color: var(--ink-faint);
+  text-decoration: underline;
+}
+.esv-loading {
+  padding: 1.25rem 0;
+  color: var(--ink-soft);
+  text-align: center;
+  font-size: var(--fs-ui-md);
+}
+.esv-mark {
+  display: inline-block;
+  margin-left: .2em;
+  color: var(--ink-faint);
+  font-family: var(--ui);
+  font-size: var(--fs-ui-sm);
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.esv-copyright-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.esv-copyright-modal.hidden,
+.esv-copyright-modal[hidden] { display: none !important; }
+.esv-copyright-backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
+}
+.esv-copyright-card {
+  position: relative;
+  width: min(32rem, calc(100vw - 2rem));
+  background: var(--paper-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  padding: 1.1rem 1.15rem 1.15rem;
+  z-index: 1;
+}
+.esv-copyright-head {
+  font-family: var(--ui);
+  font-size: var(--fs-ui-sm);
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin-bottom: .65rem;
+}
+.esv-copyright-body {
+  font-family: var(--serif);
+  font-size: var(--fs-ui-md);
+  color: var(--ink);
+  line-height: 1.55;
+}
+.esv-copyright-body p { margin: 0 0 .75rem; }
+.esv-copyright-body p:last-child { margin-bottom: 0; }
+.esv-copyright-body a {
+  color: var(--navy);
+  text-decoration: underline;
 }
 
 .site-footer {

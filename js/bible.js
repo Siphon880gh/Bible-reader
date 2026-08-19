@@ -37,26 +37,79 @@ function applyReadingPlace(place) {
     if (!$chap.length) return false;
     $("chapters .active").removeClass("active");
     $chap.addClass("active");
-    showChapter($chap.text());
-    var $verse = $("verses a[data-ref='" + verseNum + "']");
-    if (!$verse.length) $verse = $("verses a").last();
-    if ($verse.length) {
-        var ref = parseInt($verse.attr("data-ref"), 10) || 1;
-        if ($("#slider").hasClass("ui-slider")) {
-            $("#slider").slider("option", "value", ref);
-            $("#custom-handle").text(ref);
+    showChapter($chap.text(), verseNum).done(function () {
+        var $verse = $("verses a[data-ref='" + verseNum + "']");
+        if (!$verse.length) $verse = $("verses a").last();
+        if ($verse.length) {
+            var ref = parseInt($verse.attr("data-ref"), 10) || 1;
+            if ($("#slider").hasClass("ui-slider")) {
+                $("#slider").slider("option", "value", ref);
+                $("#custom-handle").text(ref);
+            }
+            var chap0 = parseInt($chap.text(), 10) - 1;
+            if (chap0 >= 0) updateURI(chap0, ref);
+            scrollToElement($verse);
         }
-        var chap0 = parseInt($chap.text(), 10) - 1;
-        if (chap0 >= 0) updateURI(chap0, ref);
-        scrollToElement($verse);
-    }
+    });
     return true;
+}
+
+function expandBibleMeta(meta) {
+    return (meta || []).map(function (b) {
+        return {
+            abbrev: b.abbrev,
+            name: b.name,
+            chapters: (b.verse_counts || []).map(function (n) {
+                var verses = [];
+                var count = parseInt(n, 10) || 0;
+                for (var i = 0; i < count; i++) verses.push("");
+                return verses;
+            })
+        };
+    });
+}
+
+function isEsvLive($el) {
+    var $ver = $el && $el.length ? $el : $("bibles a.active");
+    return $ver.data("live") === "esv";
+}
+
+function esvNoticeHtml() {
+    return $("#esv-copyright-notice").html() || "";
+}
+
+function applyEsvPageCopyright($ver) {
+    if (isEsvLive($ver)) {
+        $("#copyright").html(esvNoticeHtml());
+        document.body.classList.add("esv-active");
+    } else {
+        $("#copyright").text(($ver && $ver.data("copyright")) || "");
+        document.body.classList.remove("esv-active");
+    }
+}
+
+function openEsvCopyrightModal() {
+    var $modal = $("#esv-copyright-modal");
+    if (!$modal.length) return;
+    $modal.removeClass("hidden").removeAttr("hidden");
+    $("#esv-copyright-btn").attr("aria-expanded", "true");
+    $modal.find("[data-esv-copyright-dismiss='1'].note-btn").trigger("focus");
+}
+
+function closeEsvCopyrightModal() {
+    var $modal = $("#esv-copyright-modal");
+    if (!$modal.length) return;
+    $modal.addClass("hidden").attr("hidden", true);
+    $("#esv-copyright-btn").attr("aria-expanded", "false");
 }
 
 function initBible(src) {
     $("chapters").html("");
     $("verses").html("");
-    $.getJSON(src, function(inner) { 
+    $.getJSON(src, function(inner) {
+        if (inner && inner.length && inner[0] && inner[0].verse_counts) {
+            inner = expandBibleMeta(inner);
+        }
         var context = window.bible = {books: inner};
         var source   = $("#books-template").html();
         var templatejs = Handlebars.compile(source);
@@ -70,6 +123,8 @@ function initBible(src) {
             if ($opt.length) $("#books").val(restore.book);
         }
         $("#books").trigger("change");
+    }).fail(function () {
+        alert("Could not load this Bible version.");
     });
 
     $("#books").on("click", () => {
@@ -97,14 +152,13 @@ function selectBible(override) {
     $this.addClass("active");
 
     // Meta data
-    var src = $this.data("src"),
-        copyright = $this.data("copyright");
+    var src = $this.data("src");
 
     // Set Bible books, chapters, and verses
     initBible(src);
 
     // Set any copyright
-    $("#copyright").text(copyright);
+    applyEsvPageCopyright($this);
 }
 
 function listChapters(chaptersCounted) {
@@ -307,7 +361,7 @@ function updateURI(chapterIndex, verse) {
     var v = parseInt(verse, 10);
     if (!Number.isFinite(chap) || chap < 0) chap = 0;
     if (!Number.isFinite(v) || v < 1) v = 1;
-    document.title = `${book} ${chap + 1}:${v}`;
+    document.title = `${book} ${chap + 1}:${v}` + (isEsvLive() ? " (ESV)" : "");
     window.history.pushState(
         {},
         "Sharing",
@@ -319,52 +373,147 @@ function updateURI(chapterIndex, verse) {
 
 }
 
-function showChapter(override, startVerse) {
-    var chapter = typeof override!=="undefined"?override:event.target.innerText;
-    chapter = parseInt(chapter)?parseInt(chapter):0;
-    // console.log(event.target.innerText);
-    // console.log(chapter);
-    // console.log("A");
-    if(chapter===0) return;
-    // console.log("B");
-    chapter--;
+var esvChapterCache = {};
+var esvChapterRequest = {};
 
-    var initialVerse = parseInt(startVerse, 10);
-    if (!Number.isFinite(initialVerse) || initialVerse < 1) initialVerse = 1;
-        
-    var verses = book.chapters[chapter]; var html=""; 
-    for(var i = 0; i<verses.length; i++) {
-        var verse = verses[i];
-        html+=`<a href="javascript:void(0)" data-ref="${i+1}" onclick="$(this).toggleClass('highlighted'); /* persistTooltip(event);*/ updateURI(${chapter}, ${i+1}); setTimeout(function() { removeTooltip(${i+1}); }, 500);" data-toggle="tooltip" title="${book.name} ${chapter + 1}:${i+1}">${verse} </a>`; 
-    } 
+function esvChapterKey(bookName, chapterIndex) {
+    return bookName + ":" + chapterIndex;
+}
 
-    html=html+`<br><div id="info-btns" style="position:absolute; bottom:2.5px; right: 10.5px;"><span class='fa fa-bookmark' onclick='bookmarkOrShare();' style='cursor:pointer;'></span>&nbsp;&nbsp;&nbsp;&nbsp;<span class='fa fa-share' onclick='bookmarkOrShare();' style='cursor:pointer;'></span></div>`;
+function parseEsvChapterText(text) {
+    var raw = String(text || "").replace(/\s*\(ESV\)\s*$/g, "");
+    var re = /\[(\d+)\]\s*/g;
+    var match;
+    var last = null;
+    var parts = [];
+    while ((match = re.exec(raw))) {
+        if (last) {
+            last.text = raw.slice(last.end, match.index);
+            parts.push(last);
+        }
+        last = { num: parseInt(match[1], 10), end: re.lastIndex };
+    }
+    if (last) {
+        last.text = raw.slice(last.end);
+        parts.push(last);
+    }
+    if (!parts.length) {
+        var cleaned = raw.replace(/\s+/g, " ").trim();
+        return cleaned ? [cleaned] : [];
+    }
+    var max = 0;
+    var map = {};
+    parts.forEach(function (p) {
+        if (p.num > max) max = p.num;
+        map[p.num] = p.text.replace(/\s+/g, " ").trim();
+    });
+    var verses = [];
+    for (var i = 1; i <= max; i++) verses.push(map[i] || "");
+    return verses;
+}
+
+function ensureEsvChapter(bookObj, chapterIndex) {
+    var dfd = $.Deferred();
+    if (!bookObj || !bookObj.name) {
+        dfd.reject({ error: "Choose a book first." });
+        return dfd.promise();
+    }
+    var key = esvChapterKey(bookObj.name, chapterIndex);
+    if (esvChapterCache[key]) {
+        dfd.resolve(esvChapterCache[key]);
+        return dfd.promise();
+    }
+    if (esvChapterRequest[key]) return esvChapterRequest[key];
+
+    esvChapterRequest[key] = dfd.promise();
+    $("verses").html("<p class='esv-loading'>Loading ESV…</p>");
+    $.getJSON("esv.php", { action: "chapter", q: bookObj.name + " " + (chapterIndex + 1) })
+        .done(function (data) {
+            if (data && data.error) {
+                dfd.reject(data);
+                return;
+            }
+            var verses = data && data.verses;
+            if (!verses || !verses.length) {
+                verses = parseEsvChapterText(data && data.text);
+            }
+            esvChapterCache[key] = verses;
+            if (bookObj.chapters) bookObj.chapters[chapterIndex] = verses;
+            dfd.resolve(verses);
+        })
+        .fail(function (xhr) {
+            var data = xhr.responseJSON || {};
+            dfd.reject({ error: data.error || "Could not load this ESV chapter." });
+        })
+        .always(function () {
+            delete esvChapterRequest[key];
+        });
+    return esvChapterRequest[key];
+}
+
+function escapeVerseHtml(text) {
+    return $("<div/>").text(text == null ? "" : String(text)).html();
+}
+
+function renderChapterVerses(chapterIndex, verses, initialVerse) {
+    verses = verses || [];
+    var html = "";
+    for (var i = 0; i < verses.length; i++) {
+        var verse = escapeVerseHtml(verses[i]);
+        html += `<a href="javascript:void(0)" data-ref="${i+1}" onclick="$(this).toggleClass('highlighted'); /* persistTooltip(event);*/ updateURI(${chapterIndex}, ${i+1}); setTimeout(function() { removeTooltip(${i+1}); }, 500);" data-toggle="tooltip" title="${book.name} ${chapterIndex + 1}:${i+1}">${verse} </a>`;
+    }
+    if (isEsvLive()) {
+        html += '<span class="esv-mark">(ESV)</span>';
+    }
+    html += `<br><div id="info-btns" style="position:absolute; bottom:2.5px; right: 10.5px;"><span class='fa fa-bookmark' onclick='bookmarkOrShare();' style='cursor:pointer;'></span>&nbsp;&nbsp;&nbsp;&nbsp;<span class='fa fa-share' onclick='bookmarkOrShare();' style='cursor:pointer;'></span></div>`;
 
     $("verses").html(html);
 
     $('[data-toggle="tooltip"]')
         .tooltip({
-            placement:"bottom",
-            effect: 'slide',
-            content: 'loading...',
+            placement: "bottom",
+            effect: "slide",
+            content: "loading...",
             open: function (event, ui) {
                 $(ui.tooltip).appendTo(this);
             }
-        }); 
-    
-        $("#slider").css("display","block");
-        slider(verses.length, initialVerse);
+        });
 
-        if (!pendingSharedView) {
-            updateURI(chapter, initialVerse);
-        }
+    $("#slider").css("display", "block");
+    slider(verses.length, initialVerse);
 
-        // Chapter study panel: BibleHub summary for this chapter (+ Shmoop / Quizlet)
-        if (typeof showChapterStudy === "function") {
-            showChapterStudy(chapter + 1);
-        }
+    if (!pendingSharedView) {
+        updateURI(chapterIndex, initialVerse);
+    }
 
-        updateNextReadingNav();
+    if (typeof showChapterStudy === "function") {
+        showChapterStudy(chapterIndex + 1);
+    }
+
+    updateNextReadingNav();
+}
+
+function showChapter(override, startVerse) {
+    var chapter = typeof override !== "undefined" ? override : event.target.innerText;
+    chapter = parseInt(chapter) ? parseInt(chapter) : 0;
+    if (chapter === 0) return $.Deferred().resolve().promise();
+    chapter--;
+
+    var initialVerse = parseInt(startVerse, 10);
+    if (!Number.isFinite(initialVerse) || initialVerse < 1) initialVerse = 1;
+
+    if (isEsvLive()) {
+        return ensureEsvChapter(window.book, chapter).done(function (verses) {
+            renderChapterVerses(chapter, verses, initialVerse);
+        }).fail(function (err) {
+            var msg = (err && err.error) ? err.error : "Could not load this ESV chapter.";
+            $("verses").html("<p class='esv-loading'></p>");
+            $("verses .esv-loading").text(msg);
+        });
+    }
+
+    renderChapterVerses(chapter, book.chapters[chapter], initialVerse);
+    return $.Deferred().resolve().promise();
 }
 
 function clearNextReadingNav() {
@@ -474,49 +623,15 @@ $(function() {
         openSharedViewFromUrl();
 })
 
-function search(event) {
-    hideBookSuggest();
-    var results=[],
-        searchTerm = $("#search").val();
-
-    if(searchTerm.length===0) {
-        if(event!==undefined) {
-            event.stopPropagation();
-            event.preventDefault();
-        }
-        return false;
+function finishSearchEvent(event) {
+    if (event !== undefined) {
+        event.stopPropagation();
+        event.preventDefault();
     }
+    return false;
+}
 
-    // Eliminate case sensitivity
-    searchTerm = searchTerm.toLowerCase();
-    
-    if(typeof bible.books==="undefined") {
-        alert("Error: Please wait.");
-        return false;
-    };
-    
-    bible.books.forEach( (book,bookIndex) => {
-        var books = bible.books,
-            book = books[bookIndex],
-            bookName = book.name,
-            chapters = book.chapters;
-
-        chapters.forEach( (chapter,chapterIndex) => {
-            var verses = chapter;
-            verses.forEach( (verse,verseIndex) => {
-                // console.log(verse);
-                if(verse.toLowerCase().indexOf(searchTerm)!==-1) {
-                    results.push({
-                                    "bookName":bookName,
-                                    "chapterIndex": chapterIndex,
-                                    "verseIndex": verseIndex,
-                                    "verse": verse
-                                });
-                }
-            }); // foreach verses
-        }); // foreach chapters
-    }); // foreach books
-
+function renderSearchResults(results) {
     window.results = results;
 
     const $resultsContainer = $("results");
@@ -524,52 +639,131 @@ function search(event) {
     $resultsContainer.append($("<h3></h3>").text("Search Results"));
     $resultsContainer.append($("<br/>"));
     var $results = $("<table id='results'></table>");
-    
-    results.forEach( (result, i) => {
 
+    results.forEach((result, i) => {
         var $tr = $("<tr/>");
         var $tdRef = $("<td/>");
         var $tdContent = $("<td class='verse'><a/></td>");
         $tdRef.addClass("book-name")
-                .text(`${result.bookName} ${result.chapterIndex+1}:${result.verseIndex+1}`)
-                .on("click", (event)=> { let $el = $(event.target); $el.next().find("a").addClass("active"); })
+            .text(`${result.bookName} ${result.chapterIndex + 1}:${result.verseIndex + 1}`)
+            .on("click", (event) => { let $el = $(event.target); $el.next().find("a").addClass("active"); });
         $tdContent
             .find("a")
-                .text(result.verse)
-                .attr("data-result-index", i)
-                .on("click", (event)=> {
-                    $("#scroll-back-down").removeClass("hidden");
-                    saveScrollPosition(event);
-                    search2doUserInteraction(event); 
-                    searchMarkResultForHistory(event); 
-                    event.stopPropagation(event); 
-                    event.preventDefault(event); 
-                    return false;
-                });
+            .text(result.verse)
+            .attr("data-result-index", i)
+            .on("click", (event) => {
+                $("#scroll-back-down").removeClass("hidden");
+                saveScrollPosition(event);
+                search2doUserInteraction(event);
+                searchMarkResultForHistory(event);
+                event.stopPropagation(event);
+                event.preventDefault(event);
+                return false;
+            });
         $tr.append($tdRef);
         $tr.append($tdContent);
         $results.append($tr);
-
-        // $results.append(`
-        //     <tr>
-        //         <td class="book-name">${result.bookName} ${result.chapterIndex+1}:${result.verseIndex+1}</td>
-        //         <td class="verse"><a href="" data-result-index="${i}" onclick="search2doUserInteraction(); searchMarkResultForHistory(event); event.stopPropagation(); event.preventDefault(); return false;">${result.verse}</a></td>
-        //     </tr>
-        // `);
     });
 
     $resultsContainer.append($results);
+    $("html, body").animate({ scrollTop: $("results").offset().top });
+}
 
-    // Scroll screen to search results
-    $("html, body").animate({scrollTop:$("results").offset().top});
-
-    if(event!==undefined) {
-        event.stopPropagation();
-        event.preventDefault();
+function resolveEsvBookName(raw) {
+    var q = String(raw || "").replace(/\s+/g, " ").trim();
+    if (/^Psalm$/i.test(q)) q = "Psalms";
+    if (/^Song of Songs$/i.test(q)) q = "Song of Solomon";
+    var books = window.bible && window.bible.books ? window.bible.books : [];
+    for (var i = 0; i < books.length; i++) {
+        if (books[i].name.toLowerCase() === q.toLowerCase()) return books[i].name;
     }
-    return false;
-    
-} // search
+    return q;
+}
+
+function parseEsvSearchReference(ref) {
+    var m = String(ref || "").trim().match(/^(.*?)\s+(\d+):(\d+)\s*$/);
+    if (!m) return null;
+    return {
+        bookName: resolveEsvBookName(m[1]),
+        chapterIndex: parseInt(m[2], 10) - 1,
+        verseIndex: parseInt(m[3], 10) - 1
+    };
+}
+
+function searchEsv(searchTerm, event) {
+    var $resultsContainer = $("results");
+    $resultsContainer.html("");
+    $resultsContainer.append($("<h3></h3>").text("Search Results"));
+    $resultsContainer.append($("<p class='esv-loading'></p>").text("Searching ESV…"));
+    $("html, body").animate({ scrollTop: $("results").offset().top });
+    $.getJSON("esv.php", { action: "search", q: searchTerm })
+        .done(function (data) {
+            if (data && data.error) {
+                $resultsContainer.find(".esv-loading").text(data.error);
+                return;
+            }
+            var results = (data.results || []).map(function (hit) {
+                var parsed = parseEsvSearchReference(hit.reference);
+                return {
+                    bookName: parsed ? parsed.bookName : hit.reference,
+                    chapterIndex: parsed ? parsed.chapterIndex : 0,
+                    verseIndex: parsed ? parsed.verseIndex : 0,
+                    verse: hit.content || ""
+                };
+            });
+            renderSearchResults(results);
+        })
+        .fail(function (xhr) {
+            var data = xhr.responseJSON || {};
+            $resultsContainer.find(".esv-loading").text(data.error || "ESV search failed.");
+        });
+    return finishSearchEvent(event);
+}
+
+function search(event) {
+    hideBookSuggest();
+    var results = [],
+        searchTerm = $("#search").val();
+
+    if (searchTerm.length === 0) {
+        return finishSearchEvent(event);
+    }
+
+    if (typeof bible.books === "undefined") {
+        alert("Error: Please wait.");
+        return false;
+    }
+
+    if (isEsvLive()) {
+        return searchEsv($.trim(searchTerm), event);
+    }
+
+    searchTerm = searchTerm.toLowerCase();
+
+    bible.books.forEach((book, bookIndex) => {
+        var books = bible.books,
+            book = books[bookIndex],
+            bookName = book.name,
+            chapters = book.chapters;
+
+        chapters.forEach((chapter, chapterIndex) => {
+            var verses = chapter;
+            verses.forEach((verse, verseIndex) => {
+                if (verse.toLowerCase().indexOf(searchTerm) !== -1) {
+                    results.push({
+                        "bookName": bookName,
+                        "chapterIndex": chapterIndex,
+                        "verseIndex": verseIndex,
+                        "verse": verse
+                    });
+                }
+            });
+        });
+    });
+
+    renderSearchResults(results);
+    return finishSearchEvent(event);
+}
 
 function getRandomVerse() {
     // Get random contexts
@@ -1084,6 +1278,7 @@ $(function() {
         if (!$("#search-toolbar").hasClass("is-open")) return;
         if (!$("#topics-modal").hasClass("hidden")) return;
         if (!$("#ai-browse-modal").hasClass("hidden")) return;
+        if (!$("#esv-copyright-modal").hasClass("hidden")) return;
         setSearchBarOpen(false);
     });
 
@@ -1108,9 +1303,23 @@ $(function() {
         closeAiBrowseModal();
     });
     $(document).on("keydown", function (e) {
+        if (e.key === "Escape" && !$("#esv-copyright-modal").hasClass("hidden")) {
+            closeEsvCopyrightModal();
+            return;
+        }
         if (e.key === "Escape" && !$("#ai-browse-modal").hasClass("hidden")) {
             closeAiBrowseModal();
         }
+    });
+
+    $("#esv-copyright-btn").on("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openEsvCopyrightModal();
+    });
+    $(document).on("click", "[data-esv-copyright-dismiss]", function (e) {
+        e.preventDefault();
+        closeEsvCopyrightModal();
     });
     
 });
