@@ -187,6 +187,7 @@ function asset_url($path) {
 
         <!-- Version switcher (bottom-right) -->
         <bibles>
+            <span class="bible-version-stack">
             <span class="bible-version-row">
                 <a href="#" data-src="Bible/json/en_esv.meta.json" data-live="esv" data-copyright="" data-restriction="" data-tip="English Standard Version" aria-label="English Standard Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;" class="active">ESV</a>
                 <button type="button" id="esv-copyright-btn" class="esv-copyright-btn" title="ESV copyright" aria-label="ESV copyright notice" aria-haspopup="dialog" aria-controls="esv-copyright-modal" aria-expanded="false">
@@ -201,6 +202,13 @@ function asset_url($path) {
                 <a href="#" data-src="Bible/json/en_kjv.json" data-copyright="" data-restriction="" data-tip="King James Version" aria-label="King James Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">KJV</a>
                 <span class="bible-copyright-icon" aria-hidden="true"><span class="fa fa-copyright"></span></span>
             </span>
+            </span>
+            <div class="bible-switcher-foot">
+                <span class="bible-switcher-label" id="bible-switcher-label">Bibles</span>
+                <button type="button" id="bible-info-btn" class="bible-info-btn" title="About Bible translations" aria-label="About Bible translations" aria-haspopup="dialog" aria-controls="bible-info-modal" aria-expanded="false">
+                    <span class="fa fa-info-circle" aria-hidden="true"></span>
+                </button>
+            </div>
         </bibles>
 
         <!-- ============ Sticky audio player ============ -->
@@ -439,6 +447,31 @@ function asset_url($path) {
                 <div class="note-editor-actions">
                     <span class="note-editor-spacer"></span>
                     <button type="button" class="note-btn note-btn-ghost" data-verse-action-dismiss="1">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="bible-info-modal" class="bible-info-modal hidden" role="dialog" aria-modal="true" aria-labelledby="bible-info-heading" hidden>
+            <div class="bible-info-backdrop" data-bible-info-dismiss="1"></div>
+            <div class="bible-info-card">
+                <div class="bible-info-head" id="bible-info-heading">Bible translations</div>
+                <div class="bible-info-body">
+                    <p>You can read the ESV, the KJV, or Bible in Basic English (BE), which uses simpler words.</p>
+                    <p>Some translations keep more of the original Hebrew and Greek wording and grammar. People call those more literal. Others put the same thought into easier English.</p>
+                    <p>Well-known translations are:</p>
+                    <ul class="bible-info-list">
+                        <li><span class="bible-info-abbr">NIV</span>: widely used, a bit easier to read</li>
+                        <li><span class="bible-info-abbr">ESV</span>: widely used, a bit more literal</li>
+                        <li><span class="bible-info-abbr">KJV</span>: famous and long-used, but the English is old</li>
+                        <li><span class="bible-info-abbr">NKJV</span>: KJV style in newer English</li>
+                        <li><span class="bible-info-abbr">NLT</span>: easier, more thought-for-thought</li>
+                        <li><span class="bible-info-abbr">NASB</span>: especially literal</li>
+                    </ul>
+                    <p>The ESV is widely used among Protestant and evangelical Christians. Thank you, Crossway, for letting us include it.</p>
+                </div>
+                <div class="note-editor-actions">
+                    <span class="note-editor-spacer"></span>
+                    <button type="button" class="note-btn note-btn-ghost" data-bible-info-dismiss="1">Close</button>
                 </div>
             </div>
         </div>

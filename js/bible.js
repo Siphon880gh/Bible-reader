@@ -89,6 +89,7 @@ function applyEsvPageCopyright($ver) {
 }
 
 function openEsvCopyrightModal() {
+    closeBibleInfoModal();
     var $modal = $("#esv-copyright-modal");
     if (!$modal.length) return;
     $modal.removeClass("hidden").removeAttr("hidden");
@@ -101,6 +102,22 @@ function closeEsvCopyrightModal() {
     if (!$modal.length) return;
     $modal.addClass("hidden").attr("hidden", true);
     $("#esv-copyright-btn").attr("aria-expanded", "false");
+}
+
+function openBibleInfoModal() {
+    closeEsvCopyrightModal();
+    var $modal = $("#bible-info-modal");
+    if (!$modal.length) return;
+    $modal.removeClass("hidden").removeAttr("hidden");
+    $("#bible-info-btn").attr("aria-expanded", "true");
+    $modal.find("[data-bible-info-dismiss='1'].note-btn").trigger("focus");
+}
+
+function closeBibleInfoModal() {
+    var $modal = $("#bible-info-modal");
+    if (!$modal.length) return;
+    $modal.addClass("hidden").attr("hidden", true);
+    $("#bible-info-btn").attr("aria-expanded", "false");
 }
 
 function initBible(src) {
@@ -1279,6 +1296,7 @@ $(function() {
         if (!$("#topics-modal").hasClass("hidden")) return;
         if (!$("#ai-browse-modal").hasClass("hidden")) return;
         if (!$("#esv-copyright-modal").hasClass("hidden")) return;
+        if (!$("#bible-info-modal").hasClass("hidden")) return;
         setSearchBarOpen(false);
     });
 
@@ -1303,6 +1321,10 @@ $(function() {
         closeAiBrowseModal();
     });
     $(document).on("keydown", function (e) {
+        if (e.key === "Escape" && !$("#bible-info-modal").hasClass("hidden")) {
+            closeBibleInfoModal();
+            return;
+        }
         if (e.key === "Escape" && !$("#esv-copyright-modal").hasClass("hidden")) {
             closeEsvCopyrightModal();
             return;
@@ -1320,6 +1342,15 @@ $(function() {
     $(document).on("click", "[data-esv-copyright-dismiss]", function (e) {
         e.preventDefault();
         closeEsvCopyrightModal();
+    });
+    $("#bible-info-btn").on("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openBibleInfoModal();
+    });
+    $(document).on("click", "[data-bible-info-dismiss]", function (e) {
+        e.preventDefault();
+        closeBibleInfoModal();
     });
     
 });
