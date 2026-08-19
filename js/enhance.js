@@ -715,7 +715,9 @@
     var passage = ref
       ? (ref.book + " " + ref.chapter + ":" + ref.verse + " — " + text)
       : text;
-    return "https://chatgpt.com/?q=" + encodeURIComponent("please explain this verse " + passage);
+    var prompt = "please explain this verse " + passage;
+    if (typeof getAiBibleVersionPrompt === "function") prompt += getAiBibleVersionPrompt();
+    return "https://chatgpt.com/?q=" + encodeURIComponent(prompt);
   }
 
   function copyTextToClipboard(text, okMsg) {

@@ -1086,6 +1086,24 @@ function search2doUserInteraction() {
     return false;
 }
 
+function getCurrentBibleVersionLabel() {
+    var $ver = $("bibles a.active");
+    if (!$ver.length) return "";
+    var abbrev = $.trim($ver.text() || "");
+    var name = $.trim($ver.attr("aria-label") || $ver.data("tip") || "");
+    if (!abbrev) return "";
+    if (name && name.toLowerCase() !== abbrev.toLowerCase()) {
+        return abbrev + " (" + name + ")";
+    }
+    return abbrev;
+}
+
+function getAiBibleVersionPrompt() {
+    var version = getCurrentBibleVersionLabel();
+    if (!version) return "";
+    return " The user is currently reading the " + version + ". When quoting or generating verse text, use that translation's wording and language style.";
+}
+
 function getAiBrowseBibleLinkContext() {
     return (
         "When linking to this Bible reader, use URLs like " +
@@ -1098,7 +1116,8 @@ function getAiBrowseBibleLinkContext() {
 function buildAiBrowseReferenceUrl(reference) {
     var context =
         getAiBrowseBibleLinkContext() +
-        " Correct and standardize this Bible reference (fix spelling, book names, and formatting). Show the cleaned reference, confirm the passage, and rewrite a ready-to-open link to our Bible reader using the exact v:2 URL format above (human chapter and verse numbers, full book name, highlighted array for the full passage range). Do not use 0-based chapter indexes. Do not omit the highlighted array when the passage spans multiple verses.";
+        " Correct and standardize this Bible reference (fix spelling, book names, and formatting). Show the cleaned reference, confirm the passage, and rewrite a ready-to-open link to our Bible reader using the exact v:2 URL format above (human chapter and verse numbers, full book name, highlighted array for the full passage range). Do not use 0-based chapter indexes. Do not omit the highlighted array when the passage spans multiple verses." +
+        getAiBibleVersionPrompt();
     var query = reference + "\n\n" + context;
     return "https://chatgpt.com/?q=" + encodeURIComponent(query);
 }
@@ -1106,7 +1125,8 @@ function buildAiBrowseReferenceUrl(reference) {
 function buildAiBrowseQuestionUrl(question) {
     var context =
         getAiBrowseBibleLinkContext() +
-        " Answer this Bible question or help me find the passage described. List the most relevant passage(s) with brief context, and provide a ready-to-open link to our Bible reader for each reference.";
+        " Answer this Bible question or help me find the passage described. List the most relevant passage(s) with brief context, and provide a ready-to-open link to our Bible reader for each reference." +
+        getAiBibleVersionPrompt();
     var query = question + "\n\n" + context;
     return "https://chatgpt.com/?q=" + encodeURIComponent(query);
 }
