@@ -715,7 +715,10 @@
     var passage = ref
       ? (ref.book + " " + ref.chapter + ":" + ref.verse + " — " + text)
       : text;
-    var prompt = "please explain this verse " + passage;
+    var prompt = "Please explain this verse: " + passage +
+      ". Explain its literary, historical, and theological context so it will not be quoted or interpreted apart from what the surrounding passage means. " +
+      "Include the nearby verses or chapter context that materially changes how it should be understood. " +
+      "Be concise but specific, and distinguish what the text says from interpretive conclusions.";
     if (typeof getAiBibleVersionPrompt === "function") prompt += getAiBibleVersionPrompt();
     return "https://chatgpt.com/?q=" + encodeURIComponent(prompt);
   }
