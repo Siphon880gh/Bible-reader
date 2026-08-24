@@ -189,7 +189,11 @@ function asset_url($path) {
         <bibles>
             <span class="bible-version-stack">
             <span class="bible-version-row">
-                <a href="#" data-src="Bible/json/en_esv.meta.json" data-live="esv" data-copyright="" data-restriction="" data-tip="English Standard Version" aria-label="English Standard Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;" class="active">ESV</a>
+                <a href="#" data-src="Bible/json/en_niv.json" data-copyright="Scripture quotations taken from The Holy Bible, New International Version®, NIV®. Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc. All rights reserved worldwide." data-restriction="" data-tip="New International Version" aria-label="New International Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;" class="active">NIV</a>
+                <span class="bible-copyright-icon" aria-hidden="true"><span class="fa fa-copyright"></span></span>
+            </span>
+            <span class="bible-version-row">
+                <a href="#" data-src="Bible/json/en_esv.meta.json" data-live="esv" data-copyright="" data-restriction="" data-tip="English Standard Version" aria-label="English Standard Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">ESV</a>
                 <button type="button" id="esv-copyright-btn" class="esv-copyright-btn" title="ESV copyright" aria-label="ESV copyright notice" aria-haspopup="dialog" aria-controls="esv-copyright-modal" aria-expanded="false">
                     <span class="fa fa-copyright" aria-hidden="true"></span>
                 </button>
@@ -456,7 +460,7 @@ function asset_url($path) {
             <div class="bible-info-card">
                 <div class="bible-info-head" id="bible-info-heading">Bible translations</div>
                 <div class="bible-info-body">
-                    <p>You can read the ESV, the KJV, or Bible in Basic English (BE), which uses simpler words.</p>
+                    <p>You can read the NIV, ESV, KJV, or Bible in Basic English (BE), which uses simpler words.</p>
                     <p>Some translations keep more of the original Hebrew and Greek wording and grammar. People call those more literal. Others put the same thought into easier English.</p>
                     <p>Well-known translations are:</p>
                     <ul class="bible-info-list">
@@ -467,7 +471,7 @@ function asset_url($path) {
                         <li><span class="bible-info-abbr">NLT</span>: easier, more thought-for-thought</li>
                         <li><span class="bible-info-abbr">NASB</span>: especially literal</li>
                     </ul>
-                    <p>The ESV is widely used among Protestant and evangelical Christians. Thank you, Crossway, for letting us include it.</p>
+                    <p>The NIV is the default translation. The ESV is widely used among Protestant and evangelical Christians. Thank you, Crossway, for letting us include it.</p>
                 </div>
                 <div class="note-editor-actions">
                     <span class="note-editor-spacer"></span>
