@@ -120,6 +120,20 @@ function closeBibleInfoModal() {
     $("#bible-info-btn").attr("aria-expanded", "false");
 }
 
+function setBibleSwitcherCollapsed(collapsed, savePreference) {
+    var $switcher = $("bibles");
+    var $toggle = $("#bible-switcher-toggle");
+    $switcher.toggleClass("is-collapsed", collapsed);
+    $toggle.attr({
+        "aria-expanded": collapsed ? "false" : "true",
+        "aria-label": collapsed ? "Expand Bible translations" : "Collapse Bible translations",
+        "title": collapsed ? "Expand Bible translations" : "Collapse Bible translations"
+    });
+    if (savePreference) {
+        try { localStorage.setItem("bibleSwitcherCollapsed", collapsed ? "1" : "0"); } catch (e) { /* ignore */ }
+    }
+}
+
 function initBible(src) {
     $("chapters").html("");
     $("verses").html("");
@@ -1209,6 +1223,12 @@ function submitAiBrowseQuestion(event) {
 $(function() {
     window.bible = {};
     window.book = {};
+    var bibleSwitcherCollapsed = false;
+    try { bibleSwitcherCollapsed = localStorage.getItem("bibleSwitcherCollapsed") === "1"; } catch (e) { /* ignore */ }
+    setBibleSwitcherCollapsed(bibleSwitcherCollapsed, false);
+    $("#bible-switcher-toggle").on("click", function () {
+        setBibleSwitcherCollapsed(!$("bibles").hasClass("is-collapsed"), true);
+    });
     $(function() {
         selectBible($("bibles .active"));
     });

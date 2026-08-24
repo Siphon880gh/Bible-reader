@@ -187,31 +187,37 @@ function asset_url($path) {
 
         <!-- Version switcher (bottom-right) -->
         <bibles>
-            <span class="bible-version-stack">
-            <span class="bible-version-row">
-                <a href="#" data-src="Bible/json/en_niv.json" data-copyright="Scripture quotations taken from The Holy Bible, New International Version®, NIV®. Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc. All rights reserved worldwide." data-restriction="" data-tip="New International Version" aria-label="New International Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;" class="active">NIV</a>
-                <span class="bible-copyright-icon" aria-hidden="true"><span class="fa fa-copyright"></span></span>
-            </span>
-            <span class="bible-version-row">
+            <button type="button" id="bible-switcher-toggle" class="bible-switcher-toggle" title="Collapse Bible translations" aria-label="Collapse Bible translations" aria-expanded="true" aria-controls="bible-version-options">
+                <span class="fa fa-chevron-down bible-switcher-collapse-icon" aria-hidden="true"></span>
+                <span class="fa fa-book bible-switcher-book-icon" aria-hidden="true"></span>
+            </button>
+            <div id="bible-version-options" class="bible-switcher-content">
+                <div class="bible-switcher-foot">
+                    <span class="bible-switcher-label" id="bible-switcher-label">Bibles</span>
+                    <button type="button" id="bible-info-btn" class="bible-info-btn" title="About Bible translations" aria-label="About Bible translations" aria-haspopup="dialog" aria-controls="bible-info-modal" aria-expanded="false">
+                        <span class="fa fa-info-circle" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <span class="bible-version-stack">
+                    <span class="bible-version-row">
+                        <a href="#" data-src="Bible/json/en_niv.json" data-copyright="Scripture quotations taken from The Holy Bible, New International Version®, NIV®. Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc. All rights reserved worldwide." data-restriction="" data-tip="New International Version" aria-label="New International Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;" class="active">NIV</a>
+                        <span class="bible-copyright-icon" aria-hidden="true"><span class="fa fa-copyright"></span></span>
+                    </span>
+                    <span class="bible-version-row">
                 <a href="#" data-src="Bible/json/en_esv.meta.json" data-live="esv" data-copyright="" data-restriction="" data-tip="English Standard Version" aria-label="English Standard Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">ESV</a>
                 <button type="button" id="esv-copyright-btn" class="esv-copyright-btn" title="ESV copyright" aria-label="ESV copyright notice" aria-haspopup="dialog" aria-controls="esv-copyright-modal" aria-expanded="false">
                     <span class="fa fa-copyright" aria-hidden="true"></span>
                 </button>
-            </span>
-            <span class="bible-version-row">
+                    </span>
+                    <span class="bible-version-row">
                 <a href="#" data-src="Bible/json/en_bbe.json" data-copyright="" data-restriction="" data-tip="Bible in Basic English" aria-label="Bible in Basic English" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">BE</a>
                 <span class="bible-copyright-icon" aria-hidden="true"><span class="fa fa-copyright"></span></span>
-            </span>
-            <span class="bible-version-row">
+                    </span>
+                    <span class="bible-version-row">
                 <a href="#" data-src="Bible/json/en_kjv.json" data-copyright="" data-restriction="" data-tip="King James Version" aria-label="King James Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">KJV</a>
                 <span class="bible-copyright-icon" aria-hidden="true"><span class="fa fa-copyright"></span></span>
-            </span>
-            </span>
-            <div class="bible-switcher-foot">
-                <span class="bible-switcher-label" id="bible-switcher-label">Bibles</span>
-                <button type="button" id="bible-info-btn" class="bible-info-btn" title="About Bible translations" aria-label="About Bible translations" aria-haspopup="dialog" aria-controls="bible-info-modal" aria-expanded="false">
-                    <span class="fa fa-info-circle" aria-hidden="true"></span>
-                </button>
+                    </span>
+                </span>
             </div>
         </bibles>
 
