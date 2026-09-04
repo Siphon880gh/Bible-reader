@@ -222,7 +222,7 @@ function asset_url($path) {
         </bibles>
 
         <!-- ============ Sticky audio player ============ -->
-        <div id="audio-dock">
+        <div id="audio-dock" hidden>
             <div id="audio-verse-panel" class="audio-verse-panel" hidden>
                 <div class="audio-verse-head">
                     <span class="audio-verse-label">Verse</span>
@@ -237,44 +237,73 @@ function asset_url($path) {
             </div>
 
             <div id="audio-bar">
-                <span id="play-btn" class="ab-play fa fa-play" onclick="toggleSpeak();" data-toggle="toolbar"
-                      title="<b>Read the chapter aloud</b><br>Not playing? Tap <span class='fa fa-question'></span>" data-html="true"></span>
+                <div class="ab-primary">
+                    <button type="button" id="play-btn" class="ab-play fa fa-play" onclick="toggleSpeak();" data-toggle="toolbar"
+                          title="<b>Read the chapter aloud</b><br>Not playing? Tap <span class='fa fa-question'></span>" data-html="true"
+                          aria-label="Read the chapter aloud" aria-pressed="false"></button>
+                    <span class="ab-label" id="now-playing">Listen to this chapter</span>
+                </div>
 
-                <span class="ab-label" id="now-playing">Listen to this chapter</span>
-
-                <span class="ab-spacer"></span>
-
-                <button type="button" id="audio-verse-toggle" class="ab-btn" title="Seek to a verse" aria-label="Seek to a verse" aria-expanded="false" aria-controls="audio-verse-panel">
+                <button type="button" id="audio-verse-toggle" class="ab-btn ab-verse-btn" title="Verses" aria-label="Verses" aria-expanded="false" aria-controls="audio-verse-panel">
                     <span class="fa fa-sliders-h" aria-hidden="true"></span>
+                    <span class="ab-verse-label">Verses</span>
                 </button>
 
-                <span id="speed-modes-wrapper">
-                    <span class="fa fa-tachometer-alt btnx" onclick="toggleSpeedModes()" title="Reading speed"></span>
-                    <span id="speed-modes">
-                        <span data-rate="1.5" onclick="setSpeed(this)">Fast</span>
-                        <span class="sep">|</span>
-                        <span data-rate="1.0" class="active" onclick="setSpeed(this)">Normal</span>
-                        <span class="sep">|</span>
-                        <span data-rate="0.85" onclick="setSpeed(this)">Medium</span>
-                        <span class="sep">|</span>
-                        <span data-rate="0.6" onclick="setSpeed(this)">Slow</span>
+                <div class="ab-tools" role="group" aria-label="Listening options">
+                    <span id="speed-modes-wrapper" class="ab-expand">
+                        <button type="button" id="speed-toggle" class="ab-btn btnx" title="Speed" aria-label="Speed" aria-expanded="false" aria-controls="speed-modes" onclick="toggleSpeedModes(event)">
+                            <span class="fa fa-tachometer-alt" aria-hidden="true"></span>
+                        </button>
+                        <span id="speed-modes" class="ab-expand-panel" role="group" aria-label="Reading speed" inert aria-hidden="true">
+                            <span class="ab-expand-panel-inner">
+                                <button type="button" data-rate="1.5" onclick="setSpeed(this)">Fast</button>
+                                <button type="button" data-rate="1.0" class="active" onclick="setSpeed(this)">Normal</button>
+                                <button type="button" data-rate="0.85" onclick="setSpeed(this)">Medium</button>
+                                <button type="button" data-rate="0.6" onclick="setSpeed(this)">Slow</button>
+                            </span>
+                        </span>
                     </span>
-                </span>
 
-                <span id="volume-wrap">
-                    <span class="fa fa-volume-up"></span>
-                    <input id="volume" type="number" value="1" min="0" max="1" step="0.1" title="Volume (0 to 1)"
-                        onchange="if(parseInt($(this).val())<0 || parseInt($(this).val())>1) $(this).val(1); $().articulate('volume', $(this).val());" />
-                </span>
+                    <span id="voice-wrap" class="ab-expand audio-voice-select">
+                        <button type="button" id="voice-toggle" class="ab-btn" title="Voice" aria-label="Voice" aria-expanded="false" aria-controls="voice-panel">
+                            <span class="fa fa-user" aria-hidden="true"></span>
+                        </button>
+                        <span id="voice-panel" class="ab-expand-panel" inert aria-hidden="true">
+                            <span class="ab-expand-panel-inner">
+                                <label class="ab-field-label" for="voice-select">Voice</label>
+                                <select id="voice-select" aria-label="Choose a speech voice">
+                                    <option value="browser-default">Browser default</option>
+                                </select>
+                            </span>
+                        </span>
+                    </span>
 
-                <span class="fa fa-random ab-btn" onclick="getRandomVerse();" data-toggle="toolbar" title="Random verse"></span>
+                    <span id="volume-wrap" class="ab-expand">
+                        <button type="button" id="volume-toggle" class="ab-btn" title="Volume" aria-label="Volume" aria-expanded="false" aria-controls="volume-panel">
+                            <span id="volume-icon" class="fa fa-volume-up" aria-hidden="true"></span>
+                        </button>
+                        <span id="volume-panel" class="ab-expand-panel" inert aria-hidden="true">
+                            <span class="ab-expand-panel-inner">
+                                <label class="ab-field-label" for="volume">Volume</label>
+                                <input id="volume" type="range" value="100" min="0" max="100" step="5" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100 percent" title="Volume" />
+                                <span id="volume-value" class="ab-meter" aria-hidden="true">100%</span>
+                            </span>
+                        </span>
+                    </span>
+                </div>
 
-                <span id="help-read-text-btn" class="fa fa-question ab-btn" onclick="$('#help-read-text').toggle('show')" data-toggle="toolbar" title="Not playing?"></span>
+                <div class="ab-utils" role="group" aria-label="More">
+                    <button type="button" class="ab-btn fa fa-random" onclick="getRandomVerse();" data-toggle="toolbar" title="Random verse" aria-label="Random verse"></button>
+                    <span class="ab-help">
+                        <button type="button" id="help-read-text-btn" class="ab-btn" data-toggle="toolbar" title="Not playing?" aria-label="Help if audio is not playing" aria-expanded="false" aria-controls="help-read-text">
+                            <span class="fa fa-question" aria-hidden="true"></span>
+                        </button>
+                        <div id="help-read-text" hidden>
+                            If it is not playing on iPhone, check the mute switch on the side (orange means muted) or use headphones <span class="fa fa-headphones" aria-hidden="true"></span>.
+                        </div>
+                    </span>
+                </div>
             </div>
-        </div>
-
-        <div id="help-read-text" style="display: none;">
-            If it's not playing on your iPhone, check the mute switch on the side (orange means muted) or use headphones <span class="fa fa-headphones"></span>.
         </div>
 
         <div id="scroll-back-down" class="hidden">
@@ -512,7 +541,7 @@ function asset_url($path) {
         <script src="https://cdn.jsdelivr.net/npm/handlebars@4.0.5/dist/handlebars.min.js"></script>
         <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
 
-        <script src="<?= asset_url('js/vendors/articulate.js/articulate.min.js') ?>"></script>
+        <script src="<?= asset_url('js/vendors/articulate.js/articulate.js') ?>"></script>
         <script src="<?= asset_url('js/speak.js') ?>"></script>
 
         <script src="<?= asset_url('js/synopsis.js') ?>"></script>

@@ -1040,13 +1040,22 @@
   };
 
   /* ---------- Speed control (fixes the "all 1.3" bug) ------------- */
-  window.toggleSpeedModes = function () {
+  window.toggleSpeedModes = function (e) {
+    if (e && e.preventDefault) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (typeof setHelpPanelOpen === "function") setHelpPanelOpen(false);
+    if (typeof toggleAudioBarExpand === "function") {
+      toggleAudioBarExpand("speed-modes-wrapper");
+      return;
+    }
     $("#speed-modes").toggleClass("open");
   };
 
   window.setSpeed = function (el) {
     var $el = $(el);
-    $("#speed-modes span[data-rate]").removeClass("active");
+    $("#speed-modes [data-rate]").removeClass("active");
     $el.addClass("active");
     var rate = parseFloat($el.attr("data-rate")) || 1;
     $().articulate("rate", rate);
@@ -1133,13 +1142,19 @@
     if (!$btn.length) return;
     if (playing) {
       $btn.removeClass("fa-play").addClass("fa-pause active");
-      var ref = $("#books").val();
-      var chap = $("chapters .active").text();
-      $("#now-playing").html("<b>Playing</b> " + (ref || "") + (chap ? " " + chap : ""));
+      $btn.attr({ "aria-pressed": "true", "aria-label": "Pause reading" });
+      if (typeof setNowPlaying === "function") setNowPlaying(true);
+      else {
+        var ref = $("#books").val();
+        var chap = $("chapters .active").text();
+        $("#now-playing").html("<b>Playing</b> " + (ref || "") + (chap ? " " + chap : ""));
+      }
     } else {
       $btn.removeClass("fa-pause active").addClass("fa-play");
+      $btn.attr({ "aria-pressed": "false", "aria-label": "Read the chapter aloud" });
       if (!$("#now-playing").data("idle")) {
-        $("#now-playing").text("Listen to this chapter").data("idle", true);
+        if (typeof setNowPlaying === "function") setNowPlaying(false);
+        else $("#now-playing").text("Listen to this chapter").data("idle", true);
       }
     }
     if (playing) $("#now-playing").data("idle", false);
@@ -1223,10 +1238,9 @@
     var top = 12;
     var $tools = $("#reading-tools");
     if ($tools.length) {
-      var toolsH = Math.ceil($tools.outerHeight() || 0);
-      top = Math.max(top, toolsH + 10);
       var toolsRect = $tools[0].getBoundingClientRect();
-      if (toolsRect.bottom > 0 && toolsRect.top < 120) {
+      var occupyingTop = toolsRect.bottom > 0 && toolsRect.top < 8;
+      if (occupyingTop) {
         top = Math.max(top, Math.ceil(toolsRect.bottom) + 12);
       }
     }
@@ -1234,10 +1248,10 @@
     var dock = document.getElementById("audio-dock");
     if (dock) {
       var dockRect = dock.getBoundingClientRect();
-      if (dockRect.top < window.innerHeight) {
+      if (dockRect.height && dockRect.top < window.innerHeight) {
         bottom = Math.max(bottom, Math.ceil(window.innerHeight - dockRect.top) + 8);
-      } else {
-        bottom = Math.max(bottom, Math.ceil(dockRect.height || 0) + 8);
+      } else if (dockRect.height) {
+        bottom = Math.max(bottom, Math.ceil(dockRect.height) + 8);
       }
     }
     return { top: top, bottom: bottom };
@@ -1245,8 +1259,9 @@
 
   function scrollWalkthroughTarget($target) {
     if (!$target || !$target.length) return;
-    // Fixed chrome (audio bar) — no scroll needed
+    // Fixed chrome (audio bar) and the book picker (already at the top) — no scroll needed
     if ($target.closest("#audio-dock, #audio-bar").length) return;
+    if ($target.is("#books")) return;
 
     var el = $target[0];
     var insets = walkthroughChromeInsets();
@@ -1286,9 +1301,15 @@
     // Reset so measuring is accurate
     tip.style.left = "0px";
     tip.style.top = "0px";
-    tip.classList.remove("walkthrough-below", "walkthrough-above");
+    tip.classList.remove("walkthrough-below", "walkthrough-above", "walkthrough-right", "walkthrough-left");
+    arrow.style.top = "";
+    arrow.style.right = "";
+    arrow.style.left = "";
+    arrow.style.bottom = "";
 
     var rect = $target[0].getBoundingClientRect();
+    var picker = $target.closest(".picker")[0];
+    var anchor = picker ? picker.getBoundingClientRect() : rect;
     var tipW = tip.offsetWidth || 280;
     var tipH = tip.offsetHeight || 120;
     // Ring (~10px) + arrow overhang (~6px) + breathing room
@@ -1296,47 +1317,92 @@
     var pad = 12;
     var insets = walkthroughChromeInsets();
     var preferAbove = $target.closest("#audio-dock, #audio-bar").length > 0;
+    var preferBeside = $target.is("#books");
     var spaceBelow = window.innerHeight - insets.bottom - rect.bottom - gap;
     var spaceAbove = rect.top - insets.top - gap;
-    var placeBelow;
-    if (preferAbove) {
-      placeBelow = false;
+    var needW = tipW + gap;
+    var rightRoom = window.innerWidth - pad - anchor.right;
+    var leftRoom = anchor.left - pad;
+    var place;
+
+    if (preferBeside) {
+      if (rightRoom >= needW) place = "right";
+      else if (leftRoom >= needW) place = "left";
+      else if (spaceAbove >= tipH) place = "above";
+      else if (spaceBelow >= tipH) place = "below";
+      else place = rightRoom >= leftRoom ? "right" : "left";
+    } else if (preferAbove) {
+      place = spaceAbove >= tipH || spaceAbove >= spaceBelow ? "above" : "below";
     } else if (spaceBelow >= tipH) {
-      placeBelow = true;
+      place = "below";
     } else if (spaceAbove >= tipH) {
-      placeBelow = false;
+      place = "above";
     } else {
-      placeBelow = spaceBelow >= spaceAbove;
+      place = spaceBelow >= spaceAbove ? "below" : "above";
     }
 
-    var top = placeBelow ? rect.bottom + gap : rect.top - tipH - gap;
-    var left = rect.left + rect.width / 2 - tipW / 2;
+    var top;
+    var left;
+    if (place === "right") {
+      left = anchor.right + gap;
+      top = rect.top + rect.height / 2 - tipH / 2;
+    } else if (place === "left") {
+      left = anchor.left - tipW - gap;
+      top = rect.top + rect.height / 2 - tipH / 2;
+    } else if (place === "below") {
+      top = rect.bottom + gap;
+      left = rect.left + rect.width / 2 - tipW / 2;
+    } else {
+      top = rect.top - tipH - gap;
+      left = rect.left + rect.width / 2 - tipW / 2;
+    }
+
     left = Math.max(pad, Math.min(left, window.innerWidth - tipW - pad));
 
     var minTop = insets.top;
     var maxTop = window.innerHeight - insets.bottom - tipH;
     top = Math.max(minTop, Math.min(top, Math.max(minTop, maxTop)));
 
-    // If clamping pulled the tip onto the target, prefer the clearer side.
-    var overlapsTarget = !(top + tipH <= rect.top - 8 || top >= rect.bottom + 8);
-    if (overlapsTarget) {
-      if (rect.bottom + gap + tipH <= window.innerHeight - insets.bottom) {
-        top = rect.bottom + gap;
-        placeBelow = true;
-      } else if (rect.top - gap - tipH >= insets.top) {
-        top = rect.top - tipH - gap;
-        placeBelow = false;
+    if (place === "above" || place === "below") {
+      var overlapsTarget = !(top + tipH <= rect.top - 8 || top >= rect.bottom + 8);
+      if (overlapsTarget) {
+        if (rightRoom >= needW) {
+          place = "right";
+          left = anchor.right + gap;
+          top = rect.top + rect.height / 2 - tipH / 2;
+        } else if (leftRoom >= needW) {
+          place = "left";
+          left = anchor.left - tipW - gap;
+          top = rect.top + rect.height / 2 - tipH / 2;
+        } else if (rect.bottom + gap + tipH <= window.innerHeight - insets.bottom) {
+          top = rect.bottom + gap;
+          place = "below";
+        } else if (rect.top - gap - tipH >= insets.top) {
+          top = rect.top - tipH - gap;
+          place = "above";
+        }
+        left = Math.max(pad, Math.min(left, window.innerWidth - tipW - pad));
+        top = Math.max(minTop, Math.min(top, Math.max(minTop, maxTop)));
       }
     }
 
     tip.style.left = left + "px";
     tip.style.top = top + "px";
-    tip.classList.toggle("walkthrough-below", placeBelow);
-    tip.classList.toggle("walkthrough-above", !placeBelow);
+    tip.classList.toggle("walkthrough-below", place === "below");
+    tip.classList.toggle("walkthrough-above", place === "above");
+    tip.classList.toggle("walkthrough-right", place === "right");
+    tip.classList.toggle("walkthrough-left", place === "left");
 
-    var arrowLeft = rect.left + rect.width / 2 - left;
-    arrowLeft = Math.max(18, Math.min(arrowLeft, tipW - 18));
-    arrow.style.left = arrowLeft + "px";
+    if (place === "right" || place === "left") {
+      var arrowTop = rect.top + rect.height / 2 - top;
+      arrowTop = Math.max(16, Math.min(arrowTop, tipH - 16));
+      arrow.style.top = arrowTop + "px";
+      arrow.style.left = place === "right" ? "-6px" : (tipW - 6) + "px";
+    } else {
+      var arrowLeft = rect.left + rect.width / 2 - left;
+      arrowLeft = Math.max(18, Math.min(arrowLeft, tipW - 18));
+      arrow.style.left = arrowLeft + "px";
+    }
   }
 
   function showWalkthroughStep(step, $target, text, opts) {

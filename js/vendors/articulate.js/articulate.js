@@ -659,6 +659,11 @@
             return this;
         },
 
+        resetVoice : function() {
+            voiceUserDefault = undefined;
+            return this;
+        },
+
     };
 
 
