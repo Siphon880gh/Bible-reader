@@ -1,5 +1,16 @@
 # Bible
-By Weng Fei Fung. I created this Bible app that can read the Bible out loud and lets you share highlighted verses with friends. It also lets you save where you last left off. It can let you search for keywords in the entire Bible. There is a summary feature that lets you read the summary of a book.
+By Weng (Weng Fei Fung).
+I created this Bible app to make reading, listening, and learning easier. It includes NLT, NIV, ESV, BE, and KJV editions and lets you:
 
-The default translation is the NIV. See [Bible/NIV-SOURCE.md](Bible/NIV-SOURCE.md)
-for its data provenance and copyright notice.
+* Read the Bible or have it read aloud.
+* Highlight verses and share them with friends.
+* Save your place and pick up where you left off.
+* Search for keywords throughout the Bible.
+* Read summaries of individual books.
+* Explore learning resources for each chapter and book.
+
+Setup:
+
+- **Local JSON** (NIV, KJV, BE) — [Bible/JSON-README.md](Bible/JSON-README.md)
+- **ESV API key** — [Bible/ESV-README.md](Bible/ESV-README.md)
+- **NLT API** — [Bible/NLT-README.md](Bible/NLT-README.md)
