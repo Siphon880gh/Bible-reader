@@ -1,6 +1,12 @@
 var pendingBibleRestore = null;
 /** Set while opening a ?view= link so book/chapter handlers don't reset verse to 1. */
 var pendingSharedView = null;
+window.pendingSharedView = null;
+
+function setPendingSharedView(value) {
+    pendingSharedView = value || null;
+    window.pendingSharedView = pendingSharedView;
+}
 
 function getCurrentReadingPlace() {
     var book = $("#books").val();
@@ -338,23 +344,45 @@ function applyVerseHighlights(verseNums) {
     }
 }
 
+function queryParam(name) {
+    try {
+        if (typeof $.url === "function") {
+            var fromPlugin = $.url("?" + name);
+            if (fromPlugin != null && fromPlugin !== "") return fromPlugin;
+        }
+    } catch (e) { /* fall through */ }
+    try {
+        return new URLSearchParams(window.location.search).get(name);
+    } catch (e2) {
+        return null;
+    }
+}
+
+function parseJsonQueryParam(name, fallback) {
+    var raw = queryParam(name);
+    if (raw == null || raw === "") return fallback;
+    if (typeof raw !== "string") return raw;
+    try {
+        return JSON.parse(raw);
+    } catch (e) {
+        return fallback;
+    }
+}
+
 function openSharedViewFromUrl() {
     try {
         if (window.location.href.indexOf("view=") === -1) return;
-        var viewObj = JSON.parse($.url("?view"));
-        var highlighted = [];
-        if (window.location.href.indexOf("highlighted=") !== -1) {
-            try {
-                highlighted = JSON.parse($.url("?highlighted")) || [];
-            } catch (e) { /* ignore */ }
-        }
+        var viewObj = parseJsonQueryParam("view", null);
+        if (!viewObj || !viewObj.book) return;
+        var highlighted = parseJsonQueryParam("highlighted", []) || [];
+        if (!Array.isArray(highlighted)) highlighted = [];
         var indices = viewParamsToIndices(viewObj);
-        pendingSharedView = {
+        setPendingSharedView({
             book: viewObj.book,
             chapterIndex: indices.chapterIndex,
             verse: indices.verse,
             highlighted: highlighted
-        };
+        });
         var loop = setInterval(function () {
             if ($("#books option").length <= 1) return;
             clearInterval(loop);
@@ -364,7 +392,7 @@ function openSharedViewFromUrl() {
 }
 
 function clearPendingSharedView() {
-    pendingSharedView = null;
+    setPendingSharedView(null);
 }
 
 function bookMatchesPendingSharedView(bookLabel) {
@@ -405,32 +433,42 @@ function doUserInteractions(bookName, chapterIndex, verseRef, options) {
 
         $("chapters .active").removeClass("active");
         $chap.addClass("active");
-        showChapter($chap.text(), verseNum);
 
-        var vTries = 0;
-        var vLoop = setInterval(function () {
-            vTries++;
-            var $verse = $("verses a[data-ref='" + verseNum + "']");
-            if (!$verse.length) {
-                if (vTries >= maxTries) {
-                    clearInterval(vLoop);
-                    clearPendingSharedView();
+        function afterChapterReady() {
+            var vTries = 0;
+            var vLoop = setInterval(function () {
+                vTries++;
+                var $verse = $("verses a[data-ref='" + verseNum + "']");
+                if (!$verse.length) {
+                    if (vTries >= maxTries) {
+                        clearInterval(vLoop);
+                        clearPendingSharedView();
+                    }
+                    return;
                 }
-                return;
-            }
-            clearInterval(vLoop);
+                clearInterval(vLoop);
 
-            if (options.highlighted && options.highlighted.length) {
-                applyVerseHighlights(options.highlighted);
-            }
+                if (options.highlighted && options.highlighted.length) {
+                    applyVerseHighlights(options.highlighted);
+                }
 
-            var chap0 = parseInt($chap.text(), 10) - 1;
-            if (chap0 >= 0) {
-                updateURI(chap0, verseNum);
-            }
-            scrollVerseBelowReadingTools($verse);
-            clearPendingSharedView();
-        }, 100);
+                var chap0 = parseInt($chap.text(), 10) - 1;
+                if (chap0 >= 0) {
+                    updateURI(chap0, verseNum);
+                }
+                scrollVerseBelowReadingTools($verse);
+                clearPendingSharedView();
+            }, 100);
+        }
+
+        var chapterPromise = showChapter($chap.text(), verseNum);
+        if (chapterPromise && typeof chapterPromise.done === "function") {
+            chapterPromise.done(afterChapterReady).fail(function () {
+                clearPendingSharedView();
+            });
+        } else {
+            afterChapterReady();
+        }
     }, 100);
 }
 
@@ -555,6 +593,15 @@ function renderChapterVerses(chapterIndex, verses, initialVerse) {
     html += `<br><div id="info-btns" style="position:absolute; bottom:2.5px; right: 10.5px;"><span class='fa fa-bookmark' onclick='bookmarkOrShare();' style='cursor:pointer;'></span>&nbsp;&nbsp;&nbsp;&nbsp;<span class='fa fa-share' onclick='bookmarkOrShare();' style='cursor:pointer;'></span></div>`;
 
     $("verses").html(html);
+
+    if (
+        pendingSharedView &&
+        pendingSharedView.chapterIndex === chapterIndex &&
+        pendingSharedView.highlighted &&
+        pendingSharedView.highlighted.length
+    ) {
+        applyVerseHighlights(pendingSharedView.highlighted);
+    }
 
     $('[data-toggle="tooltip"]')
         .tooltip({
@@ -885,13 +932,25 @@ function scrollVerseBelowReadingTools($verse, margin) {
     var el = $verse && $verse.length ? $verse[0] : null;
     if (!el) return;
     var gap = typeof margin === "number" ? margin : 12;
+    var $root = $(document.scrollingElement || "html,body");
+
+    function headerOffset() {
+        var sticky = document.getElementById("reading-tools");
+        if (!sticky) return 80;
+        var rect = sticky.getBoundingClientRect();
+        // Already pinned to the top: sit just under the live overlay.
+        if (rect.top <= 1) return Math.max(rect.bottom, rect.height) + gap;
+        // Still in document flow (below study panels). Reserve its height as
+        // if it will stick, so the verse lands in the viewport instead of
+        // only nudging a few pixels relative to the in-flow bar.
+        return rect.height + gap;
+    }
 
     function align() {
-        var sticky = document.getElementById("reading-tools");
-        var targetTop = sticky ? sticky.getBoundingClientRect().bottom + gap : 80;
-        var delta = el.getBoundingClientRect().top - targetTop;
+        if (!el.isConnected) return;
+        var delta = el.getBoundingClientRect().top - headerOffset();
         if (Math.abs(delta) < 2) return;
-        $("html,body").stop(true).animate({ scrollTop: $(window).scrollTop() + delta }, 280);
+        $root.stop(true).animate({ scrollTop: $root.scrollTop() + delta }, 280);
     }
 
     requestAnimationFrame(function () {
@@ -899,6 +958,7 @@ function scrollVerseBelowReadingTools($verse, margin) {
             align();
             // Sticky bar height can change once the verse slider docks in it.
             setTimeout(align, 320);
+            setTimeout(align, 900);
         });
     });
 }
@@ -1293,7 +1353,7 @@ $(function() {
     });
     
     $("#books").on("change", (event, target) => {
-        var bookOption = $("select")[0][$("select")[0].selectedIndex].innerText;
+        var bookOption = ($.trim($("#books option:selected").text()) || "");
         var bookMatched = bible.books.filter(book=>book.name===bookOption);
         var chaptersCounted = 0;
         if(bookMatched.length>0) {
