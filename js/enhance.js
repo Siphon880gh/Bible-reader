@@ -284,6 +284,7 @@
   var notesDrag = null;
   var noteEditTarget = null; // { book, chapter, verse }
   var notesNavExpanded = false;
+  var notesNavScope = "chapter";
 
   function noteKey(book, chapter, verse) {
     return String(book) + "|" + String(chapter) + "|" + String(verse);
@@ -376,6 +377,51 @@
       if (a.chapter !== b.chapter) return a.chapter - b.chapter;
       return a.verse - b.verse;
     });
+  }
+
+  function currentBookChapter() {
+    var book = $("#books").val();
+    if (!book || book === "blank" || book === "Choose book") {
+      return { book: null, chapter: 0 };
+    }
+    var chapter = parseInt($("chapters .active").text(), 10) || 0;
+    return { book: book, chapter: chapter };
+  }
+
+  function notesCountBreakdown() {
+    var notes = notesListSorted();
+    var ctx = currentBookChapter();
+    var chapter = 0;
+    var book = 0;
+    notes.forEach(function (n) {
+      if (ctx.book && n.book === ctx.book) {
+        book++;
+        if (ctx.chapter && parseInt(n.chapter, 10) === ctx.chapter) chapter++;
+      }
+    });
+    return { chapter: chapter, book: book, all: notes.length, notes: notes, ctx: ctx };
+  }
+
+  function notesForScope(scope, breakdown) {
+    var b = breakdown || notesCountBreakdown();
+    var ctx = b.ctx;
+    if (scope === "chapter") {
+      return b.notes.filter(function (n) {
+        return ctx.book && n.book === ctx.book && parseInt(n.chapter, 10) === ctx.chapter;
+      });
+    }
+    if (scope === "book") {
+      return b.notes.filter(function (n) {
+        return ctx.book && n.book === ctx.book;
+      });
+    }
+    return b.notes;
+  }
+
+  function notesEmptyMessage(scope) {
+    if (scope === "chapter") return "No notes in this chapter.";
+    if (scope === "book") return "No notes in this book.";
+    return "No notes yet.";
   }
 
   function currentNoteContext() {
@@ -490,51 +536,101 @@
     } catch (e) { /* ignore */ }
   }
 
-  function syncNotesToolIcon(count) {
+  function setNotesCountCell(sel, n) {
+    var count = parseInt(n, 10) || 0;
+    var $el = $(sel);
+    var empty = count < 1;
+    $el.toggleClass("is-empty", empty)
+      .toggleClass("is-live", !empty)
+      .text(empty ? "\u2013" : String(count));
+    $el.closest(".notes-count-cell")
+      .toggleClass("is-empty", empty)
+      .toggleClass("is-live", !empty);
+  }
+
+  function syncNotesToolIcon(breakdown) {
     var $btn = $("#tool-notes");
     var $count = $("#tool-notes-count");
     if (!$btn.length) return;
-    if (count < 1) {
+    var all = breakdown && breakdown.all ? breakdown.all : 0;
+    if (all < 1) {
       $btn.addClass("hidden").attr("hidden", true).removeClass("is-open");
-      $count.attr("hidden", true).text("");
+      $count.attr("hidden", true);
+      $btn.attr({ title: "Notes", "aria-label": "Notes" });
       return;
     }
+    var chapter = breakdown.chapter || 0;
+    var book = breakdown.book || 0;
+    setNotesCountCell("#tool-notes-count-chapter", chapter);
+    setNotesCountCell("#tool-notes-count-book", book);
+    setNotesCountCell("#tool-notes-count-all", all);
     $btn.removeClass("hidden").removeAttr("hidden");
-    if (count > 1) {
-      $count.text(String(count)).removeAttr("hidden");
-    } else {
-      $count.attr("hidden", true).text("");
+    $count.removeAttr("hidden");
+    var label = "Notes — this chapter " + chapter + ", this book " + book + ", all " + all;
+    $btn.attr({ title: label, "aria-label": label });
+  }
+
+  function updateNotesTabCounts(breakdown) {
+    var b = breakdown || notesCountBreakdown();
+    $("#notes-tab-chapter-count").text("(" + b.chapter + ")");
+    $("#notes-tab-book-count").text("(" + b.book + ")");
+    $("#notes-tab-all-count").text("(" + b.all + ")");
+  }
+
+  function setNotesNavScope(scope, opts) {
+    if (scope !== "chapter" && scope !== "book" && scope !== "all") scope = "chapter";
+    notesNavScope = scope;
+    $("#notes-nav .notes-nav-tab").each(function () {
+      var on = $(this).attr("data-notes-scope") === notesNavScope;
+      $(this).toggleClass("is-active", on).attr({
+        "aria-selected": on ? "true" : "false",
+        tabindex: on ? "0" : "-1"
+      });
+    });
+    if (!opts || !opts.skipRender) renderNotesNavList();
+  }
+
+  function renderNotesNavList() {
+    var breakdown = notesCountBreakdown();
+    var notes = notesForScope(notesNavScope, breakdown);
+    updateNotesTabCounts(breakdown);
+    if (!notes.length) {
+      $("#notes-nav-list").html(
+        '<p class="notes-nav-empty">' + notesEmptyMessage(notesNavScope) + "</p>"
+      );
+      return;
     }
+    var html = notes.map(function (n) {
+      var ref = n.book + " " + n.chapter + ":" + n.verse;
+      var title = noteDisplayTitle(n);
+      var preview = truncatePreview(n.details);
+      var showPreview = (n.title || "").trim() && preview && preview !== title;
+      return (
+        '<button type="button" class="notes-nav-item" data-key="' + $("<div>").text(n.key).html() + '" title="' + $("<div>").text(ref).html() + '">' +
+          '<span class="notes-nav-ref">' + $("<div>").text(ref).html() + "</span>" +
+          '<span class="notes-nav-title">' + $("<div>").text(title).html() + "</span>" +
+          (showPreview ? '<span class="notes-nav-preview">' + $("<div>").text(preview).html() + "</span>" : "") +
+        "</button>"
+      );
+    }).join("");
+    $("#notes-nav-list").html(html);
   }
 
   function setNotesNavExpanded(open) {
     notesNavExpanded = !!open;
-    var notes = notesListSorted();
+    var breakdown = notesCountBreakdown();
     var $nav = $("#notes-nav");
-    if (!notes.length) {
-      syncNotesToolIcon(0);
+    if (!breakdown.all) {
+      syncNotesToolIcon(breakdown);
       $nav.addClass("hidden");
       try { localStorage.setItem(LS_NOTES_OPEN, "0"); } catch (e) {}
       return;
     }
-    syncNotesToolIcon(notes.length);
-    $("#notes-nav-count").text("(" + notes.length + ")");
+    syncNotesToolIcon(breakdown);
+    setNotesNavScope(notesNavScope, { skipRender: true });
 
     if (notesNavExpanded) {
-      var html = notes.map(function (n) {
-        var ref = n.book + " " + n.chapter + ":" + n.verse;
-        var title = noteDisplayTitle(n);
-        var preview = truncatePreview(n.details);
-        var showPreview = (n.title || "").trim() && preview && preview !== title;
-        return (
-          '<button type="button" class="notes-nav-item" data-key="' + $("<div>").text(n.key).html() + '" title="' + $("<div>").text(ref).html() + '">' +
-            '<span class="notes-nav-ref">' + $("<div>").text(ref).html() + "</span>" +
-            '<span class="notes-nav-title">' + $("<div>").text(title).html() + "</span>" +
-            (showPreview ? '<span class="notes-nav-preview">' + $("<div>").text(preview).html() + "</span>" : "") +
-          "</button>"
-        );
-      }).join("");
-      $("#notes-nav-list").html(html);
+      renderNotesNavList();
       $nav.removeClass("hidden");
       restoreNotesNavPos();
       try { localStorage.setItem(LS_NOTES_OPEN, "1"); } catch (e) {}
@@ -881,7 +977,14 @@
     e.preventDefault();
     e.stopPropagation();
     openToolIconLabel("notes");
+    notesNavScope = "chapter";
     setNotesNavExpanded(true);
+  });
+
+  $(document).on("click", "#notes-nav .notes-nav-tab", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    setNotesNavScope($(this).attr("data-notes-scope"));
   });
 
   $(document).on("click", "#tool-highlights", function (e) {
@@ -977,7 +1080,8 @@
 
   var _showChapter = window.showChapter;
   window.showChapter = function (override, startVerse) {
-    if (typeof _showChapter === "function") _showChapter(override, startVerse);
+    var result;
+    if (typeof _showChapter === "function") result = _showChapter(override, startVerse);
     setTimeout(function () {
       if (!window.pendingSharedView) {
         restoreChapterHighlights();
@@ -986,6 +1090,7 @@
       refreshChapterBadges();
       refreshHighlightNav();
     }, 0);
+    return result;
   };
 
   var _doUserInteractions = window.doUserInteractions;
@@ -1772,7 +1877,8 @@
 
     // Continue-reading banner (skip when opening a shared ?view= link)
     var hasSharedView = window.location.search.indexOf("view=") > -1;
-    if (savedAtLoad && savedAtLoad.book && !hasSharedView) {
+    var hasTopicsLink = /(?:^|[?&])topics=/.test(window.location.search);
+    if (savedAtLoad && savedAtLoad.book && !hasSharedView && !hasTopicsLink) {
       $("#resume-ref").text(bannerRefText(savedAtLoad));
       $("#resume-banner").removeClass("hidden");
       $("#resume-go").on("click", function () {
@@ -1785,7 +1891,7 @@
       });
     }
 
-    if (shouldStartWalkthrough(hasSharedView)) {
+    if (shouldStartWalkthrough(hasSharedView || hasTopicsLink)) {
       startWalkthrough();
     }
 

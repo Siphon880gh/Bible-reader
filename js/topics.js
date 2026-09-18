@@ -181,13 +181,31 @@
   }
 
   function parseVerseRef(ref) {
-    var m = String(ref || "").trim().match(/^((?:\d\s+)?[A-Za-z]+(?:\s+[A-Za-z]+)*)\s+(\d+):(\d+)/);
+    var m = String(ref || "").trim().match(
+      /^((?:\d\s+)?[A-Za-z]+(?:\s+[A-Za-z]+)*)\s+(\d+):(\d+)(?:\s*[-–—]\s*(\d+))?/
+    );
     if (!m) return null;
+    var verse = parseInt(m[3], 10);
+    var verseEnd = m[4] ? parseInt(m[4], 10) : verse;
+    if (!Number.isFinite(verse) || verse < 1) return null;
+    if (!Number.isFinite(verseEnd) || verseEnd < verse) verseEnd = verse;
     return {
       book: m[1].replace(/\s+/g, " ").trim(),
       chapter: parseInt(m[2], 10),
-      verse: parseInt(m[3], 10)
+      verse: verse,
+      verseEnd: verseEnd
     };
+  }
+
+  function verseNumsForRef(parsed) {
+    var start = parsed && parsed.verse ? parsed.verse : 0;
+    var end = parsed && parsed.verseEnd ? parsed.verseEnd : start;
+    if (!start) return [];
+    if (end < start) end = start;
+    if (end - start > 80) end = start + 80;
+    var nums = [];
+    for (var n = start; n <= end; n++) nums.push(n);
+    return nums;
   }
 
   function resolveBookName(name) {
@@ -209,10 +227,19 @@
     var parsed = parseVerseRef(ref);
     if (!parsed || typeof doUserInteractions !== "function") return;
     var book = resolveBookName(parsed.book);
+    var chapterIndex = Math.max(0, parsed.chapter - 1);
+    var highlighted = verseNumsForRef(parsed);
     if (activeTopicId) bindTopicsReturn(activeTopicId);
     closeTopicsModal();
-    // doUserInteractions expects 0-based chapter index and 1-based verse (it decrements verse)
-    doUserInteractions(book, parsed.chapter - 1, parsed.verse);
+    if (typeof setPendingSharedView === "function") {
+      setPendingSharedView({
+        book: book,
+        chapterIndex: chapterIndex,
+        verse: parsed.verse,
+        highlighted: highlighted
+      });
+    }
+    doUserInteractions(book, chapterIndex, parsed.verse, { highlighted: highlighted });
   }
 
   function topicMetaById(id) {
@@ -333,10 +360,84 @@
   function closeTopicsModal() {
     var $modal = $("#topics-modal");
     if (!$modal.length) return;
+    hideShareInfo();
     $modal.addClass("hidden").attr("hidden", true);
     $("#topics-btn").removeClass("is-open").attr("aria-expanded", "false");
     hideSuggest();
     setTopicsReturnVisible(!!returnTopicId);
+  }
+
+  function topicsShareUrl() {
+    var path = window.location.pathname || "./";
+    var origin = window.location.origin || "";
+    return origin + path + "?topics=1";
+  }
+
+  function copyTopicsShareUrl(url) {
+    function copied() {
+      if (typeof window.showToast === "function") window.showToast("Link copied");
+    }
+    function failed() {
+      if (typeof window.showToast === "function") window.showToast("Copy this link from your address bar");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(copied, failed);
+      return;
+    }
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = url;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      copied();
+    } catch (e) {
+      failed();
+    }
+  }
+
+  function shareTopicsModal() {
+    hideShareInfo();
+    copyTopicsShareUrl(topicsShareUrl());
+  }
+
+  function shareInfoOpen() {
+    var $info = $("#topics-share-info");
+    return $info.length && !$info.hasClass("hidden");
+  }
+
+  function hideShareInfo() {
+    $("#topics-share-info").addClass("hidden").attr("hidden", true);
+    $("#topics-share-info-btn").attr("aria-expanded", "false");
+  }
+
+  function toggleShareInfo() {
+    if (shareInfoOpen()) {
+      hideShareInfo();
+      return;
+    }
+    $("#topics-share-info").removeClass("hidden").removeAttr("hidden");
+    $("#topics-share-info-btn").attr("aria-expanded", "true");
+  }
+
+  function topicsParamRequested() {
+    try {
+      var raw = new URLSearchParams(window.location.search).get("topics");
+      if (raw == null) return false;
+      var v = String(raw).toLowerCase();
+      return v !== "" && v !== "0" && v !== "false" && v !== "no";
+    } catch (e) {
+      return window.location.search.indexOf("topics=") !== -1;
+    }
+  }
+
+  function openTopicsFromUrl() {
+    if (!topicsParamRequested()) return;
+    openTopicsModal();
   }
 
   $(function () {
@@ -362,9 +463,26 @@
       closeTopicsModal();
     });
 
+    $("#topics-share-btn").on("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      shareTopicsModal();
+    });
+    $("#topics-share-info-btn").on("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleShareInfo();
+    });
+    $(document).on("click.topicsShareInfo", function (e) {
+      if (!shareInfoOpen()) return;
+      if ($(e.target).closest(".topics-share-wrap").length) return;
+      hideShareInfo();
+    });
+
     $(document).on("keydown", function (e) {
       if (e.key === "Escape" && !$("#topics-modal").hasClass("hidden")) {
-        if (!$("#topics-suggest").hasClass("hidden")) hideSuggest();
+        if (shareInfoOpen()) hideShareInfo();
+        else if (!$("#topics-suggest").hasClass("hidden")) hideSuggest();
         else closeTopicsModal();
       }
     });
@@ -443,5 +561,6 @@
 
     // Prefetch index quietly so first open is snappy
     loadIndex();
+    openTopicsFromUrl();
   });
 })();

@@ -140,7 +140,20 @@ function asset_url($path) {
                             <button type="button" class="tool-icon hidden" id="tool-notes" data-tool="notes" title="Notes" aria-label="Notes" hidden>
                                 <span class="fa fa-sticky-note tool-icon-glyph" aria-hidden="true"></span>
                                 <span class="tool-icon-label">Notes</span>
-                                <span class="tool-icon-count" id="tool-notes-count" hidden></span>
+                                <span class="tool-icon-count notes-count-strip" id="tool-notes-count" hidden>
+                                    <span class="notes-count-cell is-empty" data-scope="chapter">
+                                        <span class="notes-count-lbl">Ch</span>
+                                        <span class="notes-count-num" id="tool-notes-count-chapter">&ndash;</span>
+                                    </span>
+                                    <span class="notes-count-cell is-empty" data-scope="book">
+                                        <span class="notes-count-lbl">Bk</span>
+                                        <span class="notes-count-num" id="tool-notes-count-book">&ndash;</span>
+                                    </span>
+                                    <span class="notes-count-cell is-empty" data-scope="all">
+                                        <span class="notes-count-lbl">All</span>
+                                        <span class="notes-count-num" id="tool-notes-count-all">&ndash;</span>
+                                    </span>
+                                </span>
                             </button>
                             <button type="button" class="tool-icon hidden" id="tool-highlights" data-tool="highlights" title="Highlights" aria-label="Highlights" hidden>
                                 <span class="fa fa-bookmark tool-icon-glyph" aria-hidden="true"></span>
@@ -338,10 +351,15 @@ function asset_url($path) {
         <aside id="notes-nav" class="hidden" aria-label="Passage notes">
             <div class="notes-nav-head" title="Drag to move">
                 <span class="hl-nav-grip" aria-hidden="true"></span>
-                Notes <span id="notes-nav-count"></span>
+                Notes
                 <button type="button" id="notes-nav-collapse" class="notes-nav-collapse" title="Collapse" aria-label="Collapse notes">
                     <span class="fa fa-minus" aria-hidden="true"></span>
                 </button>
+            </div>
+            <div class="notes-nav-tabs" role="tablist" aria-label="Notes range">
+                <button type="button" class="notes-nav-tab is-active" id="notes-tab-chapter" role="tab" data-notes-scope="chapter" aria-selected="true" aria-controls="notes-nav-list">Chapter <span class="notes-tab-count" id="notes-tab-chapter-count">(0)</span></button>
+                <button type="button" class="notes-nav-tab" id="notes-tab-book" role="tab" data-notes-scope="book" aria-selected="false" aria-controls="notes-nav-list" tabindex="-1">Book <span class="notes-tab-count" id="notes-tab-book-count">(0)</span></button>
+                <button type="button" class="notes-nav-tab" id="notes-tab-all" role="tab" data-notes-scope="all" aria-selected="false" aria-controls="notes-nav-list" tabindex="-1">All <span class="notes-tab-count" id="notes-tab-all-count">(0)</span></button>
             </div>
             <div id="notes-nav-list"></div>
         </aside>
@@ -420,7 +438,23 @@ function asset_url($path) {
             <div class="topics-card">
                 <div class="topics-card-head">
                     <div class="topics-head" id="topics-heading">Search topics</div>
-                    <button type="button" class="topics-close" data-topics-dismiss="1" aria-label="Close">&times;</button>
+                    <div class="topics-head-actions">
+                        <span class="topics-share-wrap">
+                            <span class="topics-share-cluster" role="group" aria-label="Share Search topics">
+                                <button type="button" id="topics-share-btn" class="topics-share-action" title="Share Search topics">
+                                    <span class="fa fa-share-alt" aria-hidden="true"></span>
+                                    Share
+                                </button>
+                                <button type="button" id="topics-share-info-btn" class="topics-share-info-btn" title="What this share link does" aria-label="What this share link does" aria-expanded="false" aria-controls="topics-share-info">
+                                    <span class="fa fa-info-circle" aria-hidden="true"></span>
+                                </button>
+                            </span>
+                            <div id="topics-share-info" class="topics-share-info hidden" hidden role="status">
+                                Opens the Bible app to this modal.
+                            </div>
+                        </span>
+                        <button type="button" class="topics-close" data-topics-dismiss="1" aria-label="Close">&times;</button>
+                    </div>
                 </div>
 
                 <div id="topics-browse-view">
