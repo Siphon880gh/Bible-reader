@@ -200,16 +200,6 @@ function asset_url($path) {
                 </div>
                 <span class="bible-version-stack">
                     <span class="bible-version-row">
-                        <a href="#" data-src="Bible/json/en_niv.json" data-copyright="Scripture quotations taken from The Holy Bible, New International Version®, NIV®. Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc. All rights reserved worldwide." data-restriction="" data-tip="New International Version" aria-label="New International Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;" class="active">NIV</a>
-                        <span class="bible-copyright-icon" aria-hidden="true"><span class="fa fa-copyright"></span></span>
-                    </span>
-                    <span class="bible-version-row">
-                <a href="#" data-src="Bible/json/en_esv.meta.json" data-live="esv" data-copyright="" data-restriction="" data-tip="English Standard Version" aria-label="English Standard Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">ESV</a>
-                <button type="button" id="esv-copyright-btn" class="esv-copyright-btn" title="ESV copyright" aria-label="ESV copyright notice" aria-haspopup="dialog" aria-controls="esv-copyright-modal" aria-expanded="false">
-                    <span class="fa fa-copyright" aria-hidden="true"></span>
-                </button>
-                    </span>
-                    <span class="bible-version-row">
                 <a href="#" data-src="Bible/json/en_nlt.meta.json" data-live="nlt" data-copyright="" data-restriction="" data-tip="New Living Translation" aria-label="New Living Translation" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">NLT</a>
                 <button type="button" id="nlt-copyright-btn" class="esv-copyright-btn" title="NLT copyright" aria-label="NLT copyright notice" aria-haspopup="dialog" aria-controls="nlt-copyright-modal" aria-expanded="false">
                     <span class="fa fa-copyright" aria-hidden="true"></span>
@@ -218,6 +208,16 @@ function asset_url($path) {
                     <span class="bible-version-row">
                 <a href="#" data-src="Bible/json/en_bbe.json" data-copyright="" data-restriction="" data-tip="Bible in Basic English" aria-label="Bible in Basic English" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">BE</a>
                 <span class="bible-copyright-icon" aria-hidden="true"><span class="fa fa-copyright"></span></span>
+                    </span>
+                    <span class="bible-version-row">
+                        <a href="#" data-src="Bible/json/en_niv.json" data-copyright="Scripture quotations taken from The Holy Bible, New International Version®, NIV®. Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc. All rights reserved worldwide." data-restriction="" data-tip="New International Version" aria-label="New International Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;" class="active">NIV</a>
+                        <span class="bible-copyright-icon" aria-hidden="true"><span class="fa fa-copyright"></span></span>
+                    </span>
+                    <span class="bible-version-row">
+                <a href="#" data-src="Bible/json/en_esv.meta.json" data-live="esv" data-copyright="" data-restriction="" data-tip="English Standard Version" aria-label="English Standard Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">ESV</a>
+                <button type="button" id="esv-copyright-btn" class="esv-copyright-btn" title="ESV copyright" aria-label="ESV copyright notice" aria-haspopup="dialog" aria-controls="esv-copyright-modal" aria-expanded="false">
+                    <span class="fa fa-copyright" aria-hidden="true"></span>
+                </button>
                     </span>
                     <span class="bible-version-row">
                 <a href="#" data-src="Bible/json/en_kjv.json" data-copyright="" data-restriction="" data-tip="King James Version" aria-label="King James Version" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">KJV</a>
@@ -501,17 +501,56 @@ function asset_url($path) {
             <div class="bible-info-card">
                 <div class="bible-info-head" id="bible-info-heading" tabindex="-1">Bible translations</div>
                 <div class="bible-info-body">
-                    <p>You can read the NIV, ESV, NLT, KJV, or Bible in Basic English (BE), which uses simpler words.</p>
-                    <p>Some translations keep more of the original Hebrew and Greek wording and grammar. People call those more literal. Others put the same thought into easier English.</p>
-                    <p>Well-known translations are:</p>
+                    <p>You can read the NLT, BE, NIV, ESV, or KJV. Bible in Basic English (BE) uses simpler words.</p>
+                    <p>The line below runs from thought-for-thought (meaning in natural English) to literal (word-for-word, closer to the original Hebrew and Greek).</p>
+                    <figure class="bible-spectrum">
+                        <figcaption class="bible-spectrum-caption">Translation spectrum</figcaption>
+                        <div class="bible-spectrum-ends">
+                            <span>Thought-for-thought</span>
+                            <span>Literal</span>
+                        </div>
+                        <ol class="bible-spectrum-track">
+                            <li class="bible-spectrum-mark" style="--p: 8%;">
+                                <span class="bible-spectrum-dot" aria-hidden="true"></span>
+                                <span class="bible-spectrum-abbr">NLT</span>
+                            </li>
+                            <li class="bible-spectrum-mark" style="--p: 24%;">
+                                <span class="bible-spectrum-dot" aria-hidden="true"></span>
+                                <span class="bible-spectrum-abbr">BE</span>
+                            </li>
+                            <li class="bible-spectrum-mark" style="--p: 41%;">
+                                <span class="bible-spectrum-dot" aria-hidden="true"></span>
+                                <span class="bible-spectrum-abbr">NIV</span>
+                            </li>
+                            <li class="bible-spectrum-mark" style="--p: 58%;">
+                                <span class="bible-spectrum-dot" aria-hidden="true"></span>
+                                <span class="bible-spectrum-abbr">ESV</span>
+                            </li>
+                            <li class="bible-spectrum-mark is-unavailable" style="--p: 71%;">
+                                <span class="bible-spectrum-dot" aria-hidden="true"></span>
+                                <span class="bible-spectrum-abbr">NKJV</span>
+                                <span class="bible-spectrum-na">Not in this app</span>
+                            </li>
+                            <li class="bible-spectrum-mark is-unavailable" style="--p: 82%;">
+                                <span class="bible-spectrum-dot" aria-hidden="true"></span>
+                                <span class="bible-spectrum-abbr">NASB</span>
+                                <span class="bible-spectrum-na">Not in this app</span>
+                            </li>
+                            <li class="bible-spectrum-mark" style="--p: 93%;">
+                                <span class="bible-spectrum-dot" aria-hidden="true"></span>
+                                <span class="bible-spectrum-abbr">KJV</span>
+                            </li>
+                        </ol>
+                        <p class="bible-spectrum-legend">Filled marks are in this reader. Open marks are not.</p>
+                    </figure>
                     <ul class="bible-info-list">
-                        <li><span class="bible-info-abbr">NIV</span>: New International Version. Uses a mediating approach that blends “word-for-word” (formal equivalence) and “thought-for-thought” (dynamic equivalence), aiming for both accuracy to the original languages and clear, natural English. Written around a 7th to 8th grade reading level, making it widely used in churches and everyday reading.</li>
-                        <li><span class="bible-info-abbr">ESV</span>: English Standard Version. Uses an “essentially literal” (formal equivalence) approach, staying close to the original Hebrew and Greek wording and sentence structure while still aiming to read as literary English. Written around a 10th-grade reading level, so it sounds a bit more formal and is often chosen for study.</li>
                         <li><span class="bible-info-abbr">NLT</span>: New Living Translation. Uses a “thought-for-thought” (dynamic equivalence) approach, translating whole phrases and meanings into natural, modern English rather than matching exact words. Written around a 6th-grade reading level, making it very smooth and easy to understand.</li>
                         <li><span class="bible-info-abbr">BE</span>: Bible in Basic English. Renders the meaning with a small, common English vocabulary (about 850 everyday words, plus a few extra biblical terms) so the sense is as plain as possible. Written for simple, clear reading, which makes it a good choice for new readers or anyone who wants very straightforward wording.</li>
+                        <li><span class="bible-info-abbr">NIV</span>: New International Version. Uses a mediating approach that blends “word-for-word” (formal equivalence) and “thought-for-thought” (dynamic equivalence), aiming for both accuracy to the original languages and clear, natural English. Written around a 7th to 8th grade reading level, making it widely used in churches and everyday reading.</li>
+                        <li><span class="bible-info-abbr">ESV</span>: English Standard Version. Uses an “essentially literal” (formal equivalence) approach, staying close to the original Hebrew and Greek wording and sentence structure while still aiming to read as literary English. Written around a 10th-grade reading level, so it sounds a bit more formal and is often chosen for study.</li>
+                        <li class="bible-info-unavailable"><span class="bible-info-abbr">NKJV</span> <span class="bible-info-na">Not in this app</span>: New King James Version. Updates the King James Version into contemporary English while keeping its sentence rhythms and a “word-for-word” (formal equivalence) approach. Written around a 7th to 8th grade reading level, so it feels familiar to KJV readers without as much archaic language.</li>
+                        <li class="bible-info-unavailable"><span class="bible-info-abbr">NASB</span> <span class="bible-info-na">Not in this app</span>: New American Standard Bible. Uses a highly “word-for-word” (formal equivalence) approach, matching the original Hebrew and Greek as closely as English allows, even when the result is less smooth. Written around an 11th-grade reading level, making it especially useful for close study.</li>
                         <li><span class="bible-info-abbr">KJV</span>: King James Version. A 1611 “word-for-word” translation into the English of its time, long prized for its literary cadence and church use. The language is now over 400 years old, so some words no longer mean what they once did. Written around a 12th-grade reading level because of that older English.</li>
-                        <li><span class="bible-info-abbr">NKJV</span>: New King James Version. Updates the King James Version into contemporary English while keeping its sentence rhythms and a “word-for-word” (formal equivalence) approach. Written around a 7th to 8th grade reading level, so it feels familiar to KJV readers without as much archaic language.</li>
-                        <li><span class="bible-info-abbr">NASB</span>: New American Standard Bible. Uses a highly “word-for-word” (formal equivalence) approach, matching the original Hebrew and Greek as closely as English allows, even when the result is less smooth. Written around an 11th-grade reading level, making it especially useful for close study.</li>
                     </ul>
                     <p>The NIV is the default translation. The ESV is widely used among Protestant and evangelical Christians. Thank you, Crossway, for letting us include it. Thank you, Tyndale House, for the NLT API.</p>
                 </div>

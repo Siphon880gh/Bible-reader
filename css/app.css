@@ -2206,6 +2206,148 @@ td.verse a:hover { color: var(--navy); }
   font-weight: 700;
   letter-spacing: .04em;
 }
+.bible-info-unavailable {
+  color: color-mix(in srgb, var(--ink) 62%, var(--paper-sunk));
+}
+.bible-info-unavailable .bible-info-abbr {
+  font-weight: 600;
+  color: color-mix(in srgb, var(--ink) 68%, var(--paper-sunk));
+}
+.bible-info-na {
+  display: inline-block;
+  font-family: var(--ui);
+  font-size: .72em;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  vertical-align: .08em;
+}
+
+.bible-spectrum {
+  margin: .15rem 0 1.15rem;
+  padding: .55rem 0 .35rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.bible-spectrum-caption {
+  font-family: var(--ui);
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin: 0 0 .55rem;
+}
+.bible-spectrum-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  margin: 0 0 .15rem;
+  font-family: var(--serif);
+  font-size: var(--fs-ui-sm);
+  font-style: italic;
+  color: var(--ink-soft);
+  line-height: 1.25;
+}
+.bible-spectrum-ends span:last-child {
+  text-align: right;
+}
+.bible-spectrum-track {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 1.7rem 0 1.85rem;
+  min-height: 4.4rem;
+}
+.bible-spectrum-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: linear-gradient(90deg, var(--brass-soft), var(--navy));
+  border-radius: 1px;
+  pointer-events: none;
+}
+.bible-spectrum-mark {
+  position: absolute;
+  top: 50%;
+  left: var(--p);
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 3.2rem;
+}
+.bible-spectrum-dot {
+  width: .58rem;
+  height: .58rem;
+  border-radius: 50%;
+  background: var(--navy);
+  border: 2px solid var(--navy);
+  box-shadow: 0 0 0 3px var(--paper-2);
+  z-index: 1;
+}
+.bible-spectrum-abbr {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--ui);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--navy);
+  line-height: 1;
+  white-space: nowrap;
+}
+.bible-spectrum-mark:nth-child(odd) .bible-spectrum-abbr {
+  bottom: 1.2rem;
+}
+.bible-spectrum-mark:nth-child(even) .bible-spectrum-abbr {
+  top: 1.2rem;
+}
+.bible-spectrum-mark.is-unavailable .bible-spectrum-dot {
+  background: var(--paper-2);
+  border-color: var(--ink-soft);
+  box-shadow: 0 0 0 3px var(--paper-2);
+}
+.bible-spectrum-mark.is-unavailable .bible-spectrum-abbr {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.bible-spectrum-na {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.bible-spectrum-legend {
+  margin: .15rem 0 0 !important;
+  font-family: var(--ui);
+  font-size: var(--fs-eyebrow);
+  color: var(--ink-soft);
+  letter-spacing: .01em;
+}
+
+@media (max-width: 420px) {
+  .bible-spectrum-ends {
+    font-size: .82rem;
+  }
+  .bible-spectrum-abbr {
+    font-size: .66rem;
+  }
+  .bible-spectrum-mark {
+    width: 2.6rem;
+  }
+}
 
 .site-footer {
   margin: 2rem 0 1.5rem;
