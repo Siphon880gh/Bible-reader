@@ -210,6 +210,12 @@ function asset_url($path) {
                 </button>
                     </span>
                     <span class="bible-version-row">
+                <a href="#" data-src="Bible/json/en_nlt.meta.json" data-live="nlt" data-copyright="" data-restriction="" data-tip="New Living Translation" aria-label="New Living Translation" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">NLT</a>
+                <button type="button" id="nlt-copyright-btn" class="esv-copyright-btn" title="NLT copyright" aria-label="NLT copyright notice" aria-haspopup="dialog" aria-controls="nlt-copyright-modal" aria-expanded="false">
+                    <span class="fa fa-copyright" aria-hidden="true"></span>
+                </button>
+                    </span>
+                    <span class="bible-version-row">
                 <a href="#" data-src="Bible/json/en_bbe.json" data-copyright="" data-restriction="" data-tip="Bible in Basic English" aria-label="Bible in Basic English" onclick="$('summary').text('').css('display', 'none'); $('#chapter-study').text('').css('display', 'none'); selectBible(); return false;">BE</a>
                 <span class="bible-copyright-icon" aria-hidden="true"><span class="fa fa-copyright"></span></span>
                     </span>
@@ -493,20 +499,21 @@ function asset_url($path) {
         <div id="bible-info-modal" class="bible-info-modal hidden" role="dialog" aria-modal="true" aria-labelledby="bible-info-heading" hidden>
             <div class="bible-info-backdrop" data-bible-info-dismiss="1"></div>
             <div class="bible-info-card">
-                <div class="bible-info-head" id="bible-info-heading">Bible translations</div>
+                <div class="bible-info-head" id="bible-info-heading" tabindex="-1">Bible translations</div>
                 <div class="bible-info-body">
-                    <p>You can read the NIV, ESV, KJV, or Bible in Basic English (BE), which uses simpler words.</p>
+                    <p>You can read the NIV, ESV, NLT, KJV, or Bible in Basic English (BE), which uses simpler words.</p>
                     <p>Some translations keep more of the original Hebrew and Greek wording and grammar. People call those more literal. Others put the same thought into easier English.</p>
                     <p>Well-known translations are:</p>
                     <ul class="bible-info-list">
-                        <li><span class="bible-info-abbr">NIV</span>: widely used, a bit easier to read</li>
-                        <li><span class="bible-info-abbr">ESV</span>: widely used, a bit more literal</li>
-                        <li><span class="bible-info-abbr">KJV</span>: famous and long-used, but the English is old</li>
-                        <li><span class="bible-info-abbr">NKJV</span>: KJV style in newer English</li>
-                        <li><span class="bible-info-abbr">NLT</span>: easier, more thought-for-thought</li>
-                        <li><span class="bible-info-abbr">NASB</span>: especially literal</li>
+                        <li><span class="bible-info-abbr">NIV</span>: New International Version. Uses a mediating approach that blends “word-for-word” (formal equivalence) and “thought-for-thought” (dynamic equivalence), aiming for both accuracy to the original languages and clear, natural English. Written around a 7th to 8th grade reading level, making it widely used in churches and everyday reading.</li>
+                        <li><span class="bible-info-abbr">ESV</span>: English Standard Version. Uses an “essentially literal” (formal equivalence) approach, staying close to the original Hebrew and Greek wording and sentence structure while still aiming to read as literary English. Written around a 10th-grade reading level, so it sounds a bit more formal and is often chosen for study.</li>
+                        <li><span class="bible-info-abbr">NLT</span>: New Living Translation. Uses a “thought-for-thought” (dynamic equivalence) approach, translating whole phrases and meanings into natural, modern English rather than matching exact words. Written around a 6th-grade reading level, making it very smooth and easy to understand.</li>
+                        <li><span class="bible-info-abbr">BE</span>: Bible in Basic English. Renders the meaning with a small, common English vocabulary (about 850 everyday words, plus a few extra biblical terms) so the sense is as plain as possible. Written for simple, clear reading, which makes it a good choice for new readers or anyone who wants very straightforward wording.</li>
+                        <li><span class="bible-info-abbr">KJV</span>: King James Version. A 1611 “word-for-word” translation into the English of its time, long prized for its literary cadence and church use. The language is now over 400 years old, so some words no longer mean what they once did. Written around a 12th-grade reading level because of that older English.</li>
+                        <li><span class="bible-info-abbr">NKJV</span>: New King James Version. Updates the King James Version into contemporary English while keeping its sentence rhythms and a “word-for-word” (formal equivalence) approach. Written around a 7th to 8th grade reading level, so it feels familiar to KJV readers without as much archaic language.</li>
+                        <li><span class="bible-info-abbr">NASB</span>: New American Standard Bible. Uses a highly “word-for-word” (formal equivalence) approach, matching the original Hebrew and Greek as closely as English allows, even when the result is less smooth. Written around an 11th-grade reading level, making it especially useful for close study.</li>
                     </ul>
-                    <p>The NIV is the default translation. The ESV is widely used among Protestant and evangelical Christians. Thank you, Crossway, for letting us include it.</p>
+                    <p>The NIV is the default translation. The ESV is widely used among Protestant and evangelical Christians. Thank you, Crossway, for letting us include it. Thank you, Tyndale House, for the NLT API.</p>
                 </div>
                 <div class="note-editor-actions">
                     <span class="note-editor-spacer"></span>
@@ -527,6 +534,22 @@ function asset_url($path) {
                 <div class="note-editor-actions">
                     <span class="note-editor-spacer"></span>
                     <button type="button" class="note-btn note-btn-ghost" data-esv-copyright-dismiss="1">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="nlt-copyright-modal" class="esv-copyright-modal hidden" role="dialog" aria-modal="true" aria-labelledby="nlt-copyright-heading" hidden>
+            <div class="esv-copyright-backdrop" data-nlt-copyright-dismiss="1"></div>
+            <div class="esv-copyright-card">
+                <div class="esv-copyright-head" id="nlt-copyright-heading">New Living Translation</div>
+                <div class="esv-copyright-body" id="nlt-copyright-notice">
+                    <p>Scripture quotations marked (NLT) are taken from the Holy Bible, New Living Translation, copyright ©1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, Carol Stream, Illinois 60188. All rights reserved.</p>
+                    <p>The NLT text may be quoted up to and inclusive of 500 verses without written permission, provided the verses quoted do not account for more than 25 percent of the work and a complete book of the Bible is not quoted.</p>
+                    <p><a href="https://www.newlivingtranslation.com/" target="_blank" rel="noopener noreferrer">www.newlivingtranslation.com</a></p>
+                </div>
+                <div class="note-editor-actions">
+                    <span class="note-editor-spacer"></span>
+                    <button type="button" class="note-btn note-btn-ghost" data-nlt-copyright-dismiss="1">Close</button>
                 </div>
             </div>
         </div>

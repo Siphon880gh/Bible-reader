@@ -2134,6 +2134,8 @@ td.verse a:hover { color: var(--navy); }
 }
 .esv-copyright-modal.hidden,
 .esv-copyright-modal[hidden],
+#nlt-copyright-modal.hidden,
+#nlt-copyright-modal[hidden],
 .bible-info-modal.hidden,
 .bible-info-modal[hidden] { display: none !important; }
 .esv-copyright-backdrop,
@@ -2168,6 +2170,13 @@ td.verse a:hover { color: var(--navy); }
   color: var(--brass);
   margin-bottom: .65rem;
 }
+.bible-info-head:focus {
+  outline: none;
+}
+.bible-info-head:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
 .esv-copyright-body,
 .bible-info-body {
   font-family: var(--serif);
@@ -2189,7 +2198,7 @@ td.verse a:hover { color: var(--navy); }
   list-style: none;
 }
 .bible-info-list li {
-  margin: 0 0 .45rem;
+  margin: 0 0 .75rem;
 }
 .bible-info-list li:last-child { margin-bottom: 0; }
 .bible-info-abbr {
