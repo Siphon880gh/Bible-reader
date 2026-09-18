@@ -1209,12 +1209,21 @@
     $("#walkthrough-next").on("click", function () {
       advanceWalkthrough();
     });
-    $(window).on("resize scroll", function () {
+    $(window).on("resize.walkthrough", function () {
       if (walkthroughStep && $walkthrough && !$walkthrough.hasClass("hidden")) {
         positionWalkthrough($(".walkthrough-target").first());
       }
     });
     return $walkthrough;
+  }
+
+  /** Keep the tip last in <body> so later chrome cannot paint over it. */
+  function hoistWalkthroughEl() {
+    if (!$walkthrough || !$walkthrough.length) return;
+    var el = $walkthrough[0];
+    if (el.parentNode !== document.body || el.nextSibling) {
+      document.body.appendChild(el);
+    }
   }
 
   function clearWalkthroughTarget() {
@@ -1294,6 +1303,7 @@
 
   function positionWalkthrough($target) {
     if (!$walkthrough || !$target || !$target.length) return;
+    hoistWalkthroughEl();
     var tip = $walkthrough[0];
     var arrow = $walkthrough.find(".walkthrough-arrow")[0];
     if (!tip || !arrow) return;
@@ -1359,10 +1369,6 @@
 
     left = Math.max(pad, Math.min(left, window.innerWidth - tipW - pad));
 
-    var minTop = insets.top;
-    var maxTop = window.innerHeight - insets.bottom - tipH;
-    top = Math.max(minTop, Math.min(top, Math.max(minTop, maxTop)));
-
     if (place === "above" || place === "below") {
       var overlapsTarget = !(top + tipH <= rect.top - 8 || top >= rect.bottom + 8);
       if (overlapsTarget) {
@@ -1377,21 +1383,13 @@
         } else if (rect.bottom + gap + tipH <= window.innerHeight - insets.bottom) {
           top = rect.bottom + gap;
           place = "below";
-        } else if (rect.top - gap - tipH >= insets.top) {
+        } else {
           top = rect.top - tipH - gap;
           place = "above";
         }
         left = Math.max(pad, Math.min(left, window.innerWidth - tipW - pad));
-        top = Math.max(minTop, Math.min(top, Math.max(minTop, maxTop)));
       }
     }
-
-    tip.style.left = left + "px";
-    tip.style.top = top + "px";
-    tip.classList.toggle("walkthrough-below", place === "below");
-    tip.classList.toggle("walkthrough-above", place === "above");
-    tip.classList.toggle("walkthrough-right", place === "right");
-    tip.classList.toggle("walkthrough-left", place === "left");
 
     if (place === "right" || place === "left") {
       var arrowTop = rect.top + rect.height / 2 - top;
@@ -1403,6 +1401,15 @@
       arrowLeft = Math.max(18, Math.min(arrowLeft, tipW - 18));
       arrow.style.left = arrowLeft + "px";
     }
+
+    var pageX = window.pageXOffset || document.documentElement.scrollLeft || 0;
+    var pageY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    tip.style.left = (left + pageX) + "px";
+    tip.style.top = (top + pageY) + "px";
+    tip.classList.toggle("walkthrough-below", place === "below");
+    tip.classList.toggle("walkthrough-above", place === "above");
+    tip.classList.toggle("walkthrough-right", place === "right");
+    tip.classList.toggle("walkthrough-left", place === "left");
   }
 
   function showWalkthroughStep(step, $target, text, opts) {

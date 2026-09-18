@@ -3378,8 +3378,11 @@ verses a.has-note::after {
 
 /* ---------- First-time walkthrough -------------------------------- */
 #walkthrough.walkthrough {
-  position: fixed;
-  z-index: 90;
+  position: absolute;
+  /* Above sticky/fixed chrome; own layer so backdrop-filter cannot cover it. */
+  z-index: 11000;
+  isolation: isolate;
+  transform: translateZ(0);
   width: min(18.5rem, calc(100vw - 1.5rem));
   pointer-events: none;
 }
