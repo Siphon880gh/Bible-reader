@@ -1,8 +1,10 @@
 <?php
 /**
- * Proxy for the official Tyndale NLT API (https://api.nlt.to/).
+ * Proxy for the New Living Translation on API.Bible (https://rest.api.bible).
  * Fetches one chapter or a search page at a time — the NLT text is
  * copyrighted and must not be bundled as a local JSON dump.
+ *
+ * Bible id: d6e14a625393b4da-01 (New Living Translation).
  */
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -28,231 +30,188 @@ if ($q === '' || strlen($q) > 200) {
     exit;
 }
 
-$key = getenv('NLT_API_KEY') ?: '';
+$key = getenv('API_BIBLE_KEY') ?: '';
 $configFile = __DIR__ . '/nlt-config.php';
 if (is_file($configFile)) {
     $cfg = include $configFile;
-    if (is_array($cfg) && !empty($cfg['api_key']) && $cfg['api_key'] !== 'YOUR_NLT_API_KEY') {
-        $key = (string) $cfg['api_key'];
+    if (is_array($cfg) && !empty($cfg['api_bible_key'])) {
+        $key = (string) $cfg['api_bible_key'];
     }
 }
 
 if ($key === '') {
-    $key = 'TEST';
+    http_response_code(503);
+    echo json_encode([
+        'error' => 'Add API_BIBLE_KEY to .env. Create a key at https://scripture.api.bible/',
+    ]);
+    exit;
 }
 
-function nlt_chapter_query($q) {
+const NLT_BIBLE_ID = 'd6e14a625393b4da-01';
+const NLT_API_BASE = 'https://rest.api.bible/v1';
+
+function nlt_book_ids() {
+    return [
+        'Genesis' => 'GEN',
+        'Exodus' => 'EXO',
+        'Leviticus' => 'LEV',
+        'Numbers' => 'NUM',
+        'Deuteronomy' => 'DEU',
+        'Joshua' => 'JOS',
+        'Judges' => 'JDG',
+        'Ruth' => 'RUT',
+        '1 Samuel' => '1SA',
+        '2 Samuel' => '2SA',
+        '1 Kings' => '1KI',
+        '2 Kings' => '2KI',
+        '1 Chronicles' => '1CH',
+        '2 Chronicles' => '2CH',
+        'Ezra' => 'EZR',
+        'Nehemiah' => 'NEH',
+        'Esther' => 'EST',
+        'Job' => 'JOB',
+        'Psalm' => 'PSA',
+        'Psalms' => 'PSA',
+        'Proverbs' => 'PRO',
+        'Ecclesiastes' => 'ECC',
+        'Song of Solomon' => 'SNG',
+        'Song of Songs' => 'SNG',
+        'Isaiah' => 'ISA',
+        'Jeremiah' => 'JER',
+        'Lamentations' => 'LAM',
+        'Ezekiel' => 'EZK',
+        'Daniel' => 'DAN',
+        'Hosea' => 'HOS',
+        'Joel' => 'JOL',
+        'Amos' => 'AMO',
+        'Obadiah' => 'OBA',
+        'Jonah' => 'JON',
+        'Micah' => 'MIC',
+        'Nahum' => 'NAM',
+        'Habakkuk' => 'HAB',
+        'Zephaniah' => 'ZEP',
+        'Haggai' => 'HAG',
+        'Zechariah' => 'ZEC',
+        'Malachi' => 'MAL',
+        'Matthew' => 'MAT',
+        'Mark' => 'MRK',
+        'Luke' => 'LUK',
+        'John' => 'JHN',
+        'Acts' => 'ACT',
+        'Acts of the Apostles' => 'ACT',
+        'Romans' => 'ROM',
+        '1 Corinthians' => '1CO',
+        '2 Corinthians' => '2CO',
+        'Galatians' => 'GAL',
+        'Ephesians' => 'EPH',
+        'Philippians' => 'PHP',
+        'Colossians' => 'COL',
+        '1 Thessalonians' => '1TH',
+        '2 Thessalonians' => '2TH',
+        '1 Timothy' => '1TI',
+        '2 Timothy' => '2TI',
+        'Titus' => 'TIT',
+        'Philemon' => 'PHM',
+        'Hebrews' => 'HEB',
+        'James' => 'JAS',
+        '1 Peter' => '1PE',
+        '2 Peter' => '2PE',
+        '1 John' => '1JN',
+        '2 John' => '2JN',
+        '3 John' => '3JN',
+        'Jude' => 'JUD',
+        'Revelation' => 'REV',
+    ];
+}
+
+function nlt_chapter_id($q) {
     $q = trim(preg_replace('/\s+/u', ' ', (string) $q));
-    if (preg_match('/^(.*?)\s+(\d+)$/u', $q, $m)) {
-        $book = $m[1];
-        $ch = $m[2];
-        if (strcasecmp($book, 'Song of Solomon') === 0) {
-            $book = 'Song of Songs';
-        }
-        return $book . '.' . $ch;
+    if (!preg_match('/^(.*)\s+(\d+)$/u', $q, $m)) {
+        return null;
     }
-    return $q;
+    $chapter = (int) $m[2];
+    if ($chapter < 1) {
+        return null;
+    }
+    foreach (nlt_book_ids() as $name => $id) {
+        if (strcasecmp($name, $m[1]) === 0) {
+            return $id . '.' . $chapter;
+        }
+    }
+    return null;
 }
 
-function nlt_strip_nodes($xpath, $ctx, $query) {
-    $nodes = $xpath->query($query, $ctx);
-    if ($nodes === false) {
+function nlt_app_reference($reference) {
+    $reference = trim(preg_replace('/\s+/u', ' ', (string) $reference));
+    $reference = preg_replace('/^Acts of the Apostles\b/u', 'Acts', $reference);
+    $reference = preg_replace('/^Song of Songs\b/u', 'Song of Solomon', $reference);
+    $reference = preg_replace('/^Psalm\b/u', 'Psalms', $reference);
+    return $reference;
+}
+
+function nlt_collect_verses($node, array &$verses, $upper = false) {
+    if (!is_array($node)) {
         return;
     }
-    $remove = [];
-    foreach ($nodes as $node) {
-        $remove[] = $node;
-    }
-    foreach ($remove as $node) {
-        if ($node->parentNode) {
-            $node->parentNode->removeChild($node);
+    $isList = $node === [] || array_keys($node) === range(0, count($node) - 1);
+    if ($isList) {
+        foreach ($node as $child) {
+            nlt_collect_verses($child, $verses, $upper);
         }
+        return;
     }
-}
-
-function nlt_class_query($class) {
-    return './/*[contains(concat(" ", normalize-space(@class), " "), " ' . $class . ' ")]';
-}
-
-function parse_nlt_verses($html) {
-    $html = (string) $html;
-    if (trim($html) === '') {
-        return [];
+    $nextUpper = $upper;
+    if (($node['name'] ?? '') === 'char' && in_array(($node['attrs']['style'] ?? ''), ['nd', 'sc'], true)) {
+        $nextUpper = true;
     }
-    libxml_use_internal_errors(true);
-    $dom = new DOMDocument();
-    $dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
-    $xpath = new DOMXPath($dom);
-    $mapped = [];
-    $max = 0;
-    foreach ($xpath->query('//verse_export') as $node) {
-        $vn = (int) $node->getAttribute('vn');
-        if ($vn < 1) {
+    if (($node['type'] ?? '') === 'text' && is_string($node['text'] ?? null)) {
+        $verseId = (string) ($node['attrs']['verseId'] ?? '');
+        if (preg_match('/\.(\d+)$/', $verseId, $m)) {
+            $num = (int) $m[1];
+            $text = $node['text'];
+            if ($nextUpper) {
+                $text = function_exists('mb_strtoupper') ? mb_strtoupper($text, 'UTF-8') : strtoupper($text);
+            }
+            if (!isset($verses[$num])) {
+                $verses[$num] = '';
+            }
+            $verses[$num] .= $text;
+        }
+        return;
+    }
+    foreach ($node as $key => $child) {
+        if ($key === 'attrs' || !is_array($child)) {
             continue;
         }
-        foreach ($xpath->query(nlt_class_query('sc'), $node) as $sc) {
-            $raw = $sc->textContent;
-            $sc->textContent = function_exists('mb_strtoupper')
-                ? mb_strtoupper($raw, 'UTF-8')
-                : strtoupper($raw);
+        nlt_collect_verses($child, $verses, $nextUpper);
+    }
+}
+
+function nlt_verses_from_chapter($data) {
+    $mapped = [];
+    nlt_collect_verses($data['content'] ?? [], $mapped);
+    $max = 0;
+    foreach (array_keys($mapped) as $num) {
+        if ($num > $max) {
+            $max = $num;
         }
-        nlt_strip_nodes($xpath, $node, nlt_class_query('tn'));
-        nlt_strip_nodes($xpath, $node, nlt_class_query('a-tn'));
-        nlt_strip_nodes($xpath, $node, './/h2 | .//h3 | .//h4 | .//p[contains(@class, "psa-title")]');
-        nlt_strip_nodes($xpath, $node, nlt_class_query('vn'));
-        $text = trim(preg_replace('/\s+/u', ' ', $node->textContent));
-        $mapped[$vn] = $text;
-        if ($vn > $max) {
-            $max = $vn;
-        }
+    }
+    $expected = (int) ($data['verseCount'] ?? 0);
+    if ($expected > $max) {
+        $max = $expected;
     }
     $verses = [];
     for ($i = 1; $i <= $max; $i++) {
-        $verses[] = isset($mapped[$i]) ? $mapped[$i] : '';
+        $text = isset($mapped[$i]) ? $mapped[$i] : '';
+        $verses[] = trim(preg_replace('/\s+/u', ' ', $text));
     }
     return $verses;
 }
 
-function nlt_book_name_from_abbrev($abbrev) {
-    static $map = [
-        'Gen' => 'Genesis',
-        'Exod' => 'Exodus',
-        'Exo' => 'Exodus',
-        'Lev' => 'Leviticus',
-        'Num' => 'Numbers',
-        'Deut' => 'Deuteronomy',
-        'Josh' => 'Joshua',
-        'Judg' => 'Judges',
-        'Ruth' => 'Ruth',
-        '1Sam' => '1 Samuel',
-        '2Sam' => '2 Samuel',
-        '1Kgs' => '1 Kings',
-        '2Kgs' => '2 Kings',
-        '1Chr' => '1 Chronicles',
-        '2Chr' => '2 Chronicles',
-        'Ezra' => 'Ezra',
-        'Neh' => 'Nehemiah',
-        'Esth' => 'Esther',
-        'Job' => 'Job',
-        'Ps' => 'Psalms',
-        'Psa' => 'Psalms',
-        'Pr' => 'Proverbs',
-        'Prov' => 'Proverbs',
-        'Eccl' => 'Ecclesiastes',
-        'Eccles' => 'Ecclesiastes',
-        'Song' => 'Song of Solomon',
-        'Sg' => 'Song of Solomon',
-        'Isa' => 'Isaiah',
-        'Jer' => 'Jeremiah',
-        'Lam' => 'Lamentations',
-        'Ezek' => 'Ezekiel',
-        'Dan' => 'Daniel',
-        'Hos' => 'Hosea',
-        'Joel' => 'Joel',
-        'Amos' => 'Amos',
-        'Obad' => 'Obadiah',
-        'Jonah' => 'Jonah',
-        'Mic' => 'Micah',
-        'Nah' => 'Nahum',
-        'Hab' => 'Habakkuk',
-        'Zeph' => 'Zephaniah',
-        'Hag' => 'Haggai',
-        'Zech' => 'Zechariah',
-        'Mal' => 'Malachi',
-        'Matt' => 'Matthew',
-        'Mark' => 'Mark',
-        'Luke' => 'Luke',
-        'John' => 'John',
-        'Acts' => 'Acts',
-        'Rom' => 'Romans',
-        '1Cor' => '1 Corinthians',
-        '2Cor' => '2 Corinthians',
-        'Gal' => 'Galatians',
-        'Eph' => 'Ephesians',
-        'Phil' => 'Philippians',
-        'Col' => 'Colossians',
-        '1Thes' => '1 Thessalonians',
-        '1Thess' => '1 Thessalonians',
-        '2Thes' => '2 Thessalonians',
-        '2Thess' => '2 Thessalonians',
-        '1Tim' => '1 Timothy',
-        '2Tim' => '2 Timothy',
-        'Titus' => 'Titus',
-        'Phlm' => 'Philemon',
-        'Heb' => 'Hebrews',
-        'Jas' => 'James',
-        '1Pet' => '1 Peter',
-        '2Pet' => '2 Peter',
-        '1Jn' => '1 John',
-        '1John' => '1 John',
-        '2Jn' => '2 John',
-        '2John' => '2 John',
-        '3Jn' => '3 John',
-        '3John' => '3 John',
-        'Jude' => 'Jude',
-        'Rev' => 'Revelation',
-    ];
-    return isset($map[$abbrev]) ? $map[$abbrev] : $abbrev;
-}
-
-function nlt_parse_search_ref($ref) {
-    if (!preg_match('/^((?:[1-3])?[A-Za-z]+)\.(\d+)\.(\d+)$/', trim((string) $ref), $m)) {
-        return null;
-    }
-    return [
-        'bookName' => nlt_book_name_from_abbrev($m[1]),
-        'chapterIndex' => ((int) $m[2]) - 1,
-        'verseIndex' => ((int) $m[3]) - 1,
-        'reference' => nlt_book_name_from_abbrev($m[1]) . ' ' . $m[2] . ':' . $m[3],
-    ];
-}
-
-function nlt_clean_search_text($text) {
-    $text = trim(preg_replace('/\s+/u', ' ', (string) $text));
-    $text = preg_replace('/\*\d+:\d+[a-z]?\s[^.]*\./u', '', $text);
-    $text = preg_replace('/\s+/u', ' ', $text);
-    return trim($text);
-}
-
-function parse_nlt_search($html) {
-    $html = (string) $html;
-    if (trim($html) === '') {
-        return [];
-    }
-    libxml_use_internal_errors(true);
-    $dom = new DOMDocument();
-    $dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
-    $xpath = new DOMXPath($dom);
-    $results = [];
-    foreach ($xpath->query('//tr') as $tr) {
-        $tds = $tr->getElementsByTagName('td');
-        if ($tds->length < 2) {
-            continue;
-        }
-        $ref = trim($tds->item(0)->textContent);
-        $parsed = nlt_parse_search_ref($ref);
-        $content = nlt_clean_search_text($tds->item(1)->textContent);
-        if ($content === '') {
-            continue;
-        }
-        $results[] = [
-            'reference' => $parsed ? $parsed['reference'] : $ref,
-            'content' => $content,
-            'bookName' => $parsed ? $parsed['bookName'] : $ref,
-            'chapterIndex' => $parsed ? $parsed['chapterIndex'] : 0,
-            'verseIndex' => $parsed ? $parsed['verseIndex'] : 0,
-        ];
-        if (count($results) >= 50) {
-            break;
-        }
-    }
-    return $results;
-}
-
-function nlt_request($url) {
+function nlt_request($url, $key) {
     $headers = [
-        'Accept: text/html,application/xhtml+xml',
-        'User-Agent: Mozilla/5.0 (compatible; BibleApp/1.0; NLT proxy)',
+        'api-key: ' . $key,
+        'Accept: application/json',
     ];
     if (function_exists('curl_init')) {
         $ch = curl_init($url);
@@ -284,64 +243,108 @@ function nlt_request($url) {
     return [$status, $body, $body === false ? 'request failed' : ''];
 }
 
-if ($action === 'chapter') {
-    $query = nlt_chapter_query($q);
-    $url = 'https://api.nlt.to/api/passages?' . http_build_query([
-        'ref' => $query,
-        'version' => 'NLT',
-        'key' => $key,
-    ]);
-} else {
-    $url = 'https://api.nlt.to/api/search?' . http_build_query([
-        'text' => $q,
-        'version' => 'NLT',
-        'key' => $key,
-    ]);
+function nlt_fail_message($payload, $fallback) {
+    if (is_array($payload)) {
+        if (isset($payload['message']) && is_string($payload['message']) && $payload['message'] !== '') {
+            return $payload['message'];
+        }
+        if (isset($payload['error']) && is_string($payload['error']) && $payload['error'] !== '') {
+            return $payload['error'];
+        }
+        if (isset($payload['error']['message']) && is_string($payload['error']['message'])) {
+            return $payload['error']['message'];
+        }
+    }
+    return $fallback;
 }
 
-list($status, $body, $err) = nlt_request($url);
+if ($action === 'chapter') {
+    $chapterId = nlt_chapter_id($q);
+    if ($chapterId === null) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Could not find that chapter.']);
+        exit;
+    }
+    $params = http_build_query([
+        'content-type' => 'json',
+        'include-notes' => 'false',
+        'include-titles' => 'false',
+        'include-chapter-numbers' => 'false',
+        'include-verse-numbers' => 'false',
+        'include-verse-spans' => 'false',
+    ]);
+    $url = NLT_API_BASE . '/bibles/' . NLT_BIBLE_ID . '/chapters/' . rawurlencode($chapterId) . '?' . $params;
+} else {
+    $params = http_build_query([
+        'query' => $q,
+        'limit' => 50,
+        'sort' => 'canonical',
+    ]);
+    $url = NLT_API_BASE . '/bibles/' . NLT_BIBLE_ID . '/search?' . $params;
+}
+
+list($status, $body, $err) = nlt_request($url, $key);
 
 if ($body === false || $err) {
     http_response_code(502);
-    echo json_encode(['error' => 'Could not reach the NLT API.']);
+    echo json_encode(['error' => 'Could not reach API.Bible.']);
+    exit;
+}
+
+$payload = json_decode($body, true);
+if (!is_array($payload)) {
+    http_response_code(502);
+    echo json_encode(['error' => 'API.Bible returned an unexpected response.']);
     exit;
 }
 
 if ($status < 200 || $status >= 300) {
     http_response_code($status >= 400 ? $status : 502);
-    echo json_encode(['error' => 'NLT API request failed.']);
+    echo json_encode(['error' => nlt_fail_message($payload, 'API.Bible request failed.')]);
     exit;
 }
 
-if (stripos($body, 'verse_export') === false && $action === 'chapter') {
-    http_response_code(502);
-    echo json_encode(['error' => 'The NLT API returned an unexpected response.']);
-    exit;
-}
+$data = isset($payload['data']) && is_array($payload['data']) ? $payload['data'] : [];
 
 if ($action === 'chapter') {
-    $verses = parse_nlt_verses($body);
+    $verses = nlt_verses_from_chapter($data);
     if (!$verses) {
         http_response_code(502);
         echo json_encode(['error' => 'Could not read this NLT chapter.']);
         exit;
     }
     echo json_encode([
-        'canonical' => $q,
+        'canonical' => nlt_app_reference(isset($data['reference']) && $data['reference'] !== '' ? $data['reference'] : $q),
         'verses' => $verses,
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-$results = parse_nlt_search($body);
+$hits = isset($data['verses']) && is_array($data['verses']) ? $data['verses'] : [];
+$results = [];
+foreach ($hits as $hit) {
+    if (!is_array($hit)) {
+        continue;
+    }
+    $content = trim(preg_replace('/\s+/u', ' ', (string) ($hit['text'] ?? '')));
+    if ($content === '') {
+        continue;
+    }
+    $results[] = [
+        'reference' => nlt_app_reference((string) ($hit['reference'] ?? '')),
+        'content' => $content,
+    ];
+}
+
+$total = isset($data['total']) ? (int) $data['total'] : count($results);
+$limit = isset($data['limit']) ? (int) $data['limit'] : 50;
+if ($limit < 1) {
+    $limit = 50;
+}
+
 echo json_encode([
     'page' => 1,
-    'total_results' => count($results),
-    'total_pages' => 1,
-    'results' => array_map(function ($hit) {
-        return [
-            'reference' => $hit['reference'],
-            'content' => $hit['content'],
-        ];
-    }, $results),
+    'total_results' => $total,
+    'total_pages' => (int) max(1, ceil($total / $limit)),
+    'results' => $results,
 ], JSON_UNESCAPED_UNICODE);

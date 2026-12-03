@@ -1,8 +1,8 @@
 <?php
 /**
- * Loads NLT_API_KEY from .env in this folder (or an already-set environment variable).
- * Copy .env.example to .env and paste your Tyndale key. .env is gitignored.
- * Anonymous TEST access works without a key: https://api.nlt.to/
+ * Loads API_BIBLE_KEY from .env in this folder (or an already-set environment variable).
+ * Copy .env.example to .env and paste your API.Bible key. .env is gitignored.
+ * NLT bible id: d6e14a625393b4da-01. https://rest.api.bible
  */
 function nlt_load_env_file($path) {
     if (!is_file($path) || !is_readable($path)) {
@@ -44,11 +44,11 @@ function nlt_load_env_file($path) {
 
 nlt_load_env_file(__DIR__ . '/.env');
 
-$key = getenv('NLT_API_KEY');
+$key = getenv('API_BIBLE_KEY');
 if ($key === false) {
     $key = '';
 }
 
 return [
-    'api_key' => (string) $key,
+    'api_bible_key' => (string) $key,
 ];

@@ -7,12 +7,12 @@ This app does not bundle the full NLT text.
 
 `json/en_nlt.meta.json` stores book names, abbreviations, and verse counts
 only (no verse text), matching `en_esv.meta.json`. Chapter text is fetched
-one chapter at a time from Tyndale’s official NLT API:
+one chapter at a time from API.Bible:
 
-https://api.nlt.to/
+https://rest.api.bible/v1/bibles/d6e14a625393b4da-01
 
-via `nlt.php`. Optional `NLT_API_KEY` in `.env` raises the daily request
-limit; without a key the proxy uses Tyndale’s anonymous `TEST` access.
+via `nlt.php`. `API_BIBLE_KEY` in `.env` is required. The key is the
+`api-key` request header.
 
 GitHub repositories that publish a full NLT JSON dump (for example
 [Amosamevor/Bible-json](https://github.com/Amosamevor/Bible-json)) are

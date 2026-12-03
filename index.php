@@ -586,7 +586,7 @@ function asset_url($path) {
                         <li class="bible-info-unavailable"><span class="bible-info-abbr">NASB</span> <span class="bible-info-na">Not in this app</span>: New American Standard Bible. Uses a highly “word-for-word” (formal equivalence) approach, matching the original Hebrew and Greek as closely as English allows, even when the result is less smooth. Written around an 11th-grade reading level, making it especially useful for close study.</li>
                         <li><span class="bible-info-abbr">KJV</span>: King James Version. A 1611 “word-for-word” translation into the English of its time, long prized for its literary cadence and church use. The language is now over 400 years old, so some words no longer mean what they once did. Written around a 12th-grade reading level because of that older English.</li>
                     </ul>
-                    <p>The NIV is the default translation. The ESV is widely used among Protestant and evangelical Christians. Thank you, Crossway, for letting us include it. Thank you, Tyndale House, for the NLT API.</p>
+                    <p>The NIV is the default translation. The ESV is widely used among Protestant and evangelical Christians. Thank you, Crossway, for letting us include it. Thank you, Tyndale House, for the New Living Translation, served through API.Bible.</p>
                 </div>
                 <div class="note-editor-actions">
                     <span class="note-editor-spacer"></span>
